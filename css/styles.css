@@ -47,6 +47,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   line-height: 1.65;
+  /* iOS Safari lets an over-wide child (the 108% paper shadow) pan the whole
+     document when body overflow-x stays visible. `clip` — unlike `hidden` —
+     leaves the y axis visible, so it neither cuts the curl above the top edge
+     nor breaks position: sticky. */
+  overflow-x: clip;
 }
 
 /* scrollbars drawn in the paper language, not the browser default */
@@ -534,6 +539,10 @@ button {
   z-index: 5;
   background-color: var(--paper);
   color: var(--ink);
+  /* Clip the shadow's -4%/+4% bleed at the sheet itself. Deliberately x-only:
+     overflow-y clip / overflow: hidden would cut off .paper-curl-lip and
+     .paper-cast-shadow, which hang above the sheet's top edge. */
+  overflow-x: clip;
 }
 
 /* =========================================================
@@ -856,7 +865,11 @@ button {
   text-transform: uppercase;
 }
 
-@media (max-width: 820px) {
+/* A phone rotated to landscape is 844–932px wide and slips past every
+   max-width breakpoint. Keep the cheap rendering on any coarse-pointer
+   device in either orientation: otherwise the nav blur and the blurred
+   100vh paper shadow come back exactly when the GPU is most loaded. */
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
   /* backdrop blur over scrolling content is a per-frame repaint on phones */
   .site-nav.on-paper,
   .site-nav.on-night {
@@ -872,6 +885,11 @@ button {
   .paper-cast-shadow {
     filter: none;
   }
+}
+
+/* Pure layout rules stay width-gated: a landscape tablet should not inherit
+   the shorter handover or the stacked artifacts. */
+@media (max-width: 820px) {
   .work-handover {
     height: 130vh; /* fallback */
     height: 130svh;
@@ -899,11 +917,11 @@ button {
   }
 }
 
-/* phones turned sideways: compact spread so a whole opening fits the height */
+/* phones turned sideways: compact spread so a whole opening fits the height.
+   The .journal-sticky / .journal3d-mount sizing lives at the end of the
+   Journal section instead — a later base .journal-sticky rule would
+   otherwise override this padding. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .journal-sticky {
-    padding: 4.2rem 1rem 0.6rem;
-  }
   .journal-header {
     margin-bottom: 0.45rem;
   }
@@ -1155,7 +1173,11 @@ button {
   bottom: 0.7rem;
 }
 
-@media (max-width: 768px) {
+/* Flow layout instead of a ~390px-tall sticky stage on touch devices and
+   short landscape viewports: a 100svh sticky would squeeze the WebGL mount
+   and start a resize/redraw loop right after rotation. Kept after the base
+   .journal-sticky rules above so these overrides actually win. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse), (orientation: landscape) and (max-height: 540px) {
   .journal-unified-stage {
     height: auto;
     min-height: 100vh; /* fallback */
@@ -1167,6 +1189,9 @@ button {
     height: auto;
     min-height: 92vh; /* fallback */
     min-height: 92svh;
+    /* clear the ~77px fixed nav so the "Journal" heading is never tucked
+       underneath it (the old 9vh top padding was ~76px) */
+    padding-top: 5.5rem;
     padding-bottom: 3rem;
   }
 
@@ -1181,6 +1206,23 @@ button {
   .journal-fallback {
     position: relative;
     grid-template-columns: 1fr;
+  }
+}
+
+/* Short landscape viewports: a bounded mount stops the WebGL canvas from
+   being resized on every address-bar tick. Declared last in the Journal
+   section so it wins over both the base rules and the flow-layout override
+   above (including the phone's 60svh / 420px value). */
+@media (orientation: landscape) and (max-height: 540px) {
+  .journal-sticky {
+    /* the fixed nav is ~77px tall at landscape widths; 4.2rem put the
+       "Journal" heading underneath it */
+    padding: 5.5rem 1rem 0.6rem;
+  }
+  .journal3d-mount {
+    height: 68vh; /* fallback */
+    height: 68svh;
+    min-height: 260px;
   }
 }
 

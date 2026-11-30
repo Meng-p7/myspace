@@ -458,7 +458,10 @@ function makeFiberTile() {
   return c.toDataURL("image/png");
 }
 function applyFiberMode() {
-  const mobile = M.vw <= 820;
+  // A phone in landscape is wider than 820px, so width alone would switch
+  // the SVG turbulence filter back on precisely when rotation is expensive.
+  // Coarse-pointer devices stay on the baked canvas tile in any orientation.
+  const mobile = M.vw <= 820 || isCoarsePointer;
   if (mobile) {
     if (paperFiberLayer.dataset.mode !== "tile") {
       if (!fiberTile) fiberTile = makeFiberTile();
@@ -508,17 +511,34 @@ function scheduleMetricsRefresh() {
 }
 
 function refreshMetrics() {
-  M.vw = window.innerWidth;
-  M.vh = stableViewportHeight();
-  M.runway = homeRunway.offsetHeight;
-  M.workTop = pageTop(workSection);
-  M.workTitleTop = pageTop(workTitleEl);
-  M.handoverTop = pageTop(workHandover);
-  M.handoverSc = Math.max(1, workHandover.offsetHeight - M.vh);
-  M.journalTop = pageTop(journalStage);
-  M.journalSc = Math.max(1, journalStage.offsetHeight - M.vh);
-  M.endingTop = pageTop(endingSection);
+  const next = {
+    vw: window.innerWidth,
+    vh: stableViewportHeight(),
+    runway: homeRunway.offsetHeight,
+    workTop: pageTop(workSection),
+    workTitleTop: pageTop(workTitleEl),
+    handoverTop: pageTop(workHandover),
+    handoverSc: 0,
+    journalTop: pageTop(journalStage),
+    journalSc: 0,
+    endingTop: pageTop(endingSection),
+  };
+  next.handoverSc = Math.max(1, workHandover.offsetHeight - next.vh);
+  next.journalSc = Math.max(1, journalStage.offsetHeight - next.vh);
 
+  // ResizeObserver and iOS toolbar animations fire for height changes that
+  // do not move a single section. Bail out before touching lastP/lastSy:
+  // resetting them restarts every scroll animation and reads as flicker.
+  if (
+    next.vw === M.vw && next.vh === M.vh &&
+    next.runway === M.runway &&
+    next.workTop === M.workTop && next.workTitleTop === M.workTitleTop &&
+    next.handoverTop === M.handoverTop && next.handoverSc === M.handoverSc &&
+    next.journalTop === M.journalTop && next.journalSc === M.journalSc &&
+    next.endingTop === M.endingTop
+  ) return;
+
+  Object.assign(M, next);
   applyFiberMode();
   lastP.reveal = lastP.handover = lastP.journal = -1;
   lastSy = -1;
@@ -627,9 +647,16 @@ function onViewportResize() {
   scheduleMetricsRefresh();
 }
 window.addEventListener("resize", onViewportResize);
+/* iOS reports stale innerWidth/innerHeight during the rotation animation.
+   Wait for the new landscape dimensions to settle before measuring; the
+   resize handler covers browsers that skip orientationchange entirely. */
+let orientationTimer = 0;
 window.addEventListener("orientationchange", () => {
-  lastMetricsWidth = window.innerWidth;
-  scheduleMetricsRefresh();
+  clearTimeout(orientationTimer);
+  orientationTimer = setTimeout(() => {
+    lastMetricsWidth = window.innerWidth;
+    scheduleMetricsRefresh();
+  }, 120);
 });
 
 /* =========================================================
