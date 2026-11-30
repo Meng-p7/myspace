@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ROBOCON Robotic Arm Control — Moon</title>
-  <meta name="description" content="华东理工大学 ROBOCON2026 参赛机器人的机械臂电控：STM32F407 + FreeRTOS，CAN 电机、DBUS 遥控与气动执行的状态机控制。" />
+  <title>ROBOCON R2 Control Board — Moon</title>
+  <meta name="description" content="华东理工大学 ROBOCON2026 参赛机器人的 R2 上层多系统控制板：STM32H723VGTx + FreeRTOS V10.3.1、三路 FDCAN、DBUS/SBUS 与上位机二进制协议。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f6f3eb'/%3E%3Ccircle cx='21' cy='13' r='9' fill='%23171717'/%3E%3Ccircle cx='24' cy='22' r='2.4' fill='%232563eb'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,15 +26,15 @@
     <article>
       <header class="case-hero">
         <p class="case-kicker">· 02 / <span class="lang-zh">工程与机器人</span><span class="lang-en">Engineering &amp; Robotics</span></p>
-        <h1 class="case-title">ROBOCON Robotic Arm Control</h1>
+        <h1 class="case-title">ROBOCON R2 Control Board</h1>
         <p class="case-lede">
-          <span class="lang-zh">华东理工大学 ROBOCON2026 参赛机器人的机械臂电控：在 STM32F407 上用 FreeRTOS 安排动作时序，把遥控器的一次拨杆变成一套可重复执行的取放流程。</span>
-          <span class="lang-en">The arm controller for ECUST's ROBOCON2026 robot: FreeRTOS on an STM32F407 turns a single flick of the remote into a repeatable pick-and-place routine.</span>
+          <span class="lang-zh">华东理工大学 ROBOCON2026 参赛机器人的 R2 上层多系统控制板：STM32H723VGTx 跑 FreeRTOS V10.3.1，三路 FDCAN 同时管住麦轮底盘、四腿爬楼梯机构和 5DOF 机械臂。</span>
+          <span class="lang-en">The R2 master control board for ECUST's ROBOCON2026 robot: an STM32H723VGTx running FreeRTOS V10.3.1, with three FDCAN buses driving the mecanum chassis, the four-leg stair-climber and the 5-DOF arm at the same time.</span>
         </p>
         <div class="case-meta">
           <span>2026</span>
           <span><span class="lang-zh">嵌入式控制</span><span class="lang-en">Embedded control</span></span>
-          <span>STM32F407 · FreeRTOS</span>
+          <span>STM32H723 · FreeRTOS V10.3.1</span>
         </div>
         <figure class="case-cover">
           <img src="../assets/robocon.webp" alt="The ROBOCON2026 competition robot on a studio background" />
@@ -42,22 +42,54 @@
       </header>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">背景</span><span class="lang-en">Background</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">背景与目标</span><span class="lang-en">Background &amp; Goal</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            这一台机器人要完成的是方块吸取、存放、取回，以及用夹持机构拿放道具。机构负责"能动"，电控负责"按什么顺序动、什么时候算到位"。我在这个项目里做的是后者：让一套动作能够靠遥控器触发，并且一步步稳定走完。
+            这一台机器人要完成方块吸取、存放、取回，用夹持机构拿放道具，还要能靠麦克纳姆轮底盘移动、靠四条腿爬上楼梯。机构负责"能动"，控制板负责"谁在什么时候动、什么时候算到位"。
+          </p>
+          <p class="lang-zh">
+            过去分散在多个控制器上的动作，需要收敛到同一块 R2 上层控制板。目标是让三路电机总线、遥控与上位机指令在一块板上协同：底盘运动、爬楼梯和取放动作都能被可重复地触发，遥控信号丢失时有确定的保护行为。
           </p>
           <p class="lang-en">
-            The robot has to pick up blocks, store and retrieve them, and grip a prop. The mechanism makes motion possible; the controller decides in what order it happens and when a step counts as finished. My part was the latter — making a routine triggerable from the remote and able to run through its steps reliably.
+            The robot has to pick up, store and retrieve blocks, grip a prop with a cylinder, move on a mecanum-wheel chassis and climb stairs on four legs. The mechanism makes motion possible; the control board decides who moves when, and when a step counts as finished.
+          </p>
+          <p class="lang-en">
+            Routines that used to sit on separate controllers were brought onto one R2 master board. The goal was to coordinate three motor buses, the remote and the host-computer link on a single board: repeatable chassis movement, stair climbing and pick-and-place, with a defined safe behaviour when the remote signal is lost.
           </p>
         </div>
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">系统构成</span><span class="lang-en">System</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My Contribution</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            控制器是 STM32F407，跑 FreeRTOS；电机走 CAN 总线，用的是达妙电机和大疆电机；操作端是大疆遥控器，走 DBUS 协议；末端靠气泵吸取，夹持由电磁阀控制气缸完成。
+            我负责这块 R2 控制板的软件架构与实现，从任务划分、三路 FDCAN 的电机分配，到两条控制通道和 Keil 工程整理。
+          </p>
+          <ul class="lang-zh">
+            <li>按 FreeRTOS V10.3.1（CMSIS-RTOS v2）划出五个静态分配任务：ImuTask、Chassis_Task、GrabTask、KeyTask 与 defaultTask。</li>
+            <li>把三路 FDCAN（1 Mbps）分配为底盘 M3508×4、爬楼梯 DM 电机×4、机械臂 DM 电机×5，统一由 <code>User/CAN_receive_send.c</code> 路由收发。</li>
+            <li>打通 DBUS/SBUS 遥控（UART5，100 kbps，9E2，16 通道）与上位机二进制协议（UART7，500 kbps，8N1，0xAA 0x55 帧头，29 字节帧）两条控制通道。</li>
+            <li>实现机械臂 16 状态取放序列与气泵／双电磁阀控制、底盘场地／机体双模运动学、爬楼梯状态机，以及遥控断连时切断底盘电机输出的保护。</li>
+            <li>整理 Keil MDK-ARM 工程与 CubeMX 配置，按 Core / App / User / Algorithm / Bsp 划分目录职责。</li>
+          </ul>
+          <p class="lang-en">
+            I owned the software architecture and implementation of this R2 board — from the task split and the allocation of the three FDCAN buses to the two control channels and the Keil project layout.
+          </p>
+          <ul class="lang-en">
+            <li>Split the firmware into five statically allocated FreeRTOS V10.3.1 (CMSIS-RTOS v2) tasks: ImuTask, Chassis_Task, GrabTask, KeyTask and defaultTask.</li>
+            <li>Allocated three 1 Mbps FDCAN buses to chassis M3508 ×4, stair-climber DM motors ×4 and arm DM motors ×5, routed through <code>User/CAN_receive_send.c</code>.</li>
+            <li>Brought up two control channels: DBUS/SBUS remote (UART5, 100 kbps, 9E2, 16 channels) and a host binary protocol (UART7, 500 kbps, 8N1, 0xAA 0x55 header, 29-byte frames).</li>
+            <li>Implemented the arm's 16-state pick-and-place sequence with pump and dual solenoid valves, world/body-frame mecanum kinematics, the stair-climbing state machine, and a cut-off of chassis output when the remote link is lost.</li>
+            <li>Organised the Keil MDK-ARM project and CubeMX configuration, with clear responsibilities across Core / App / User / Algorithm / Bsp.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="case-section">
+        <h2 class="case-h2"><span class="lang-zh">技术实现</span><span class="lang-en">Implementation</span></h2>
+        <div class="case-prose">
+          <p class="lang-zh">
+            板子是 STM32H723VGTx（Cortex-M7 @ 480 MHz），系统表决定了每条总线管什么、每个任务负责哪一段动作。
           </p>
           <div class="case-table-wrap">
             <table class="case-table">
@@ -71,111 +103,93 @@
               <tbody>
                 <tr>
                   <td>MCU / OS</td>
-                  <td>STM32F407 · FreeRTOS</td>
-                  <td><span class="lang-zh">任务调度与动作时序</span><span class="lang-en">task scheduling and action timing</span></td>
+                  <td>STM32H723VGTx · FreeRTOS V10.3.1</td>
+                  <td><span class="lang-zh">Cortex-M7 @ 480 MHz，CMSIS-RTOS v2 静态任务</span><span class="lang-en">Cortex-M7 @ 480 MHz, static CMSIS-RTOS v2 tasks</span></td>
                 </tr>
                 <tr>
-                  <td><span class="lang-zh">驱动</span><span class="lang-en">Drives</span></td>
-                  <td>DM Motor · DJI Motor</td>
-                  <td><span class="lang-zh">CAN 总线上的位置/速度控制与反馈</span><span class="lang-en">position / velocity control and feedback over CAN</span></td>
+                  <td>FDCAN1</td>
+                  <td>DJI M3508 ×4</td>
+                  <td><span class="lang-zh">麦轮底盘，电流控制与多圈编码器（<code>User/DJI_motor_drive.c</code>）</span><span class="lang-en">Mecanum chassis, current control and multi-turn encoder (<code>User/DJI_motor_drive.c</code>)</span></td>
+                </tr>
+                <tr>
+                  <td>FDCAN2</td>
+                  <td><span class="lang-zh">DM 电机 ×4</span><span class="lang-en">DM motors ×4</span></td>
+                  <td><span class="lang-zh">四腿爬楼梯，力矩／位置混合状态机</span><span class="lang-en">Four stair-climbing legs, mixed torque/position state machine</span></td>
+                </tr>
+                <tr>
+                  <td>FDCAN3</td>
+                  <td><span class="lang-zh">DM 电机 ×5</span><span class="lang-en">DM motors ×5</span></td>
+                  <td><span class="lang-zh">5DOF 机械臂，MIT 模式与位置／速度／电流模式</span><span class="lang-en">5-DOF arm, MIT mode plus position/velocity/current modes</span></td>
                 </tr>
                 <tr>
                   <td><span class="lang-zh">输入</span><span class="lang-en">Input</span></td>
-                  <td>DBUS <span class="lang-zh">遥控器</span><span class="lang-en">remote</span></td>
-                  <td><span class="lang-zh">通道切换任务与吸取高度</span><span class="lang-en">task switching and pickup height</span></td>
+                  <td>DBUS/SBUS · UART7</td>
+                  <td><span class="lang-zh">遥控通道与上位机 29 字节二进制指令</span><span class="lang-en">Remote channels and 29-byte host binary commands</span></td>
                 </tr>
                 <tr>
-                  <td><span class="lang-zh">执行</span><span class="lang-en">End effectors</span></td>
-                  <td><span class="lang-zh">气泵 · 电磁阀气缸</span><span class="lang-en">pump · solenoid cylinder</span></td>
-                  <td><span class="lang-zh">吸取与道具夹持开合</span><span class="lang-en">suction and prop grip</span></td>
+                  <td><span class="lang-zh">调试与板载传感器</span><span class="lang-en">Debug &amp; onboard sensors</span></td>
+                  <td>VOFA · BMI088 · TF LiDAR</td>
+                  <td><span class="lang-zh">UART6 浮点遥测；SPI1 姿态解算与 UART10 雷达辅助下降（后两项本届比赛未使用）</span><span class="lang-en">UART6 float telemetry; SPI1 attitude and UART10 LiDAR-assisted descent (the latter two were not used in this competition)</span></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="lang-en">
-            The controller is an STM32F407 running FreeRTOS. The motors sit on a CAN bus (DM and DJI); the operator uses a DJI remote over DBUS; suction comes from a pump and the prop is gripped by a solenoid-driven cylinder.
+            The board is an STM32H723VGTx (Cortex-M7 @ 480 MHz). The system table fixes what each bus drives and which part of the routine each task owns.
           </p>
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th><span class="lang-zh">任务</span><span class="lang-en">Task</span></th>
+                  <th><span class="lang-zh">优先级 / 栈</span><span class="lang-en">Priority / stack</span></th>
+                  <th><span class="lang-zh">职责</span><span class="lang-en">Responsibility</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>ImuTask</td><td>High / 1024</td><td><span class="lang-zh">BMI088、Mahony AHRS、零偏校准、IMU 恒温</span><span class="lang-en">BMI088, Mahony AHRS, bias calibration, IMU heater</span></td></tr>
+                <tr><td>Chassis_Task</td><td>Normal / 256</td><td><span class="lang-zh">底盘运动学、爬楼梯状态机、雷达辅助下降</span><span class="lang-en">Chassis kinematics, stair state machine, LiDAR-assisted descent</span></td></tr>
+                <tr><td>GrabTask</td><td>Normal / 128</td><td><span class="lang-zh">机械臂取放状态机、气动吸盘与气缸</span><span class="lang-en">Arm pick/place state machine, suction cup and cylinder</span></td></tr>
+                <tr><td>KeyTask</td><td>Normal / 128</td><td><span class="lang-zh">ADC 电压、按键、蜂鸣器、WS2812</span><span class="lang-en">ADC voltage, keys, buzzer, WS2812</span></td></tr>
+                <tr><td>defaultTask</td><td>BelowNormal / 128</td><td><span class="lang-zh">USB Device 初始化与空闲循环</span><span class="lang-en">USB Device init and idle loop</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lang-zh">
+            状态机按职责分开：机械臂的 <code>system_state_t</code> 枚举（<code>STATE_1_0</code>…<code>STATE_2_4</code>、<code>STATE_3</code>、<code>STATE_4</code>）定义在 <code>User/arm_task.h</code>，由 <code>App/grab.c</code> 里的 GrabTask 驱动 16 状态取放序列，最多存三个方块；底盘的爬楼梯状态机在 <code>App/chassis.c</code>。两条控制通道写入共享指令结构，再由各任务在自己相位里执行，遥控器断连时直接切断底盘电机输出。
+          </p>
+          <pre class="case-code lang-zh">App/       imu_task · chassis · grab · key_task · lcd · fun_test
+User/      DJI / DM / LK 电机驱动 · arm_task · chassis_move
+           DBUS · uart7_protocol · tf_lidar · Vofa_send
+Algorithm/ PID · Mahony AHRS · 工具函数
+Bsp/       BMI088 · 蜂鸣器 · LCD · WS2812 · 按键
+Core/      CubeMX HAL 初始化（FDCAN / UART / SPI / TIM / DMA）</pre>
+          <p class="lang-en">
+            State machines are split by responsibility. The arm's <code>system_state_t</code> enum (<code>STATE_1_0</code>…<code>STATE_2_4</code>, <code>STATE_3</code>, <code>STATE_4</code>) is declared in <code>User/arm_task.h</code>; GrabTask in <code>App/grab.c</code> drives a 16-state pick-and-place sequence that stores up to three blocks. The stair-climbing state machine lives in <code>App/chassis.c</code>. Both control channels write shared command structs, and each task executes them within its own phase; losing the remote link cuts chassis motor output immediately.
+          </p>
+          <pre class="case-code lang-en">App/       imu_task · chassis · grab · key_task · lcd · fun_test
+User/      DJI / DM / LK motor drivers · arm_task · chassis_move
+           DBUS · uart7_protocol · tf_lidar · Vofa_send
+Algorithm/ PID · Mahony AHRS · utility math
+Bsp/       BMI088 · buzzer · LCD · WS2812 · keys
+Core/      CubeMX HAL init (FDCAN / UART / SPI / TIM / DMA)</pre>
         </div>
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">状态机</span><span class="lang-en">State machine</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">成果与状态</span><span class="lang-en">Results &amp; Status</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            整套任务用一个有限状态机调度：<strong>INIT → TASK1（取方块）→ TASK2（放方块）</strong>，另有 <strong>TASK3 / TASK4</strong> 控制道具张开与闭合，以及一个 <strong>SLEEP</strong> 状态负责待机。遥控器拨杆实时切换状态，每个任务内部再拆成若干 phase，各阶段自己管时序。
+            代码已公开在 <a href="https://github.com/Meng-p7/R2_kfs2026" target="_blank" rel="noopener noreferrer">Meng-p7/R2_kfs2026</a>，仓库里能看到完整 Keil 工程、任务与状态机实现、CubeMX 配置和操作说明。在 ROBOCON 比赛中，团队共获得<strong>两个全国二等奖、一个全国三等奖</strong>。
           </p>
           <p class="lang-zh">
-            ch6 决定取还是放；ch7 / ch8 / ch9 在选择方块时对应三种吸取高度（115 / 95 / 75），在放置时对应三种放置高度（115 / 145 / 175）。ch10 用来直接触发夹持机构。
-          </p>
-          <div class="case-code">INIT ──(ch7/8/9)──&gt; TASK1(取方块) ──(拨回)──&gt; SLEEP
-  │                        │
-  │                    store_count++
-  │                        │
-  └──(ch6 + ch7/8/9)──&lt;── TASK2(放方块) ──(store_count--)──&gt; SLEEP
-
-ch10 ──&gt; TASK3(张开) ──(松开)──&gt; TASK4(闭合)</div>
-          <p class="lang-en">
-            A finite state machine schedules the whole routine: <strong>INIT → TASK1 (pick) → TASK2 (place)</strong>, with <strong>TASK3 / TASK4</strong> for opening and closing the prop gripper and a <strong>SLEEP</strong> state for standby. The operator switches states with the sticks; each task is split into phases that own their own timing.
+            需要如实说明的是：本届比赛实际启用的是三路 FDCAN 上的底盘、爬楼梯机构与机械臂，以及遥控／上位机两条控制通道。板载 BMI088 的 Mahony 姿态解算、恒温控制和 TF 激光雷达的辅助下降代码都已实现，但<strong>本届比赛没有用到</strong>，属于代码就绪而非现场验证。
           </p>
           <p class="lang-en">
-            ch6 selects pick or place. ch7 / ch8 / ch9 map to three pickup heights (115 / 95 / 75), or, when placing, three drop heights (115 / 145 / 175). ch10 drives the gripper directly.
-          </p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">关键逻辑</span><span class="lang-en">Key logic</span></h2>
-        <div class="case-prose">
-          <p class="lang-zh">
-            一个阶段什么时候算完成，不能靠固定延时猜。程序用<strong>延时加速度反馈</strong>双重判断：电机进入阶段后先等一段时间，再读 CAN 回来的速度，速度低于阈值才认为到位。这样既避开启动瞬间速度为零的假到位，也不必按最慢的一次去设死等待时间。
-          </p>
-          <div class="case-code">if ((currentTime - phaseEntertime) &gt; pdMS_TO_TICKS(2000)
-    &amp;&amp; fabsf(vel) &lt; 0.05f) {
-    task1_phase = 1;   // 到位，进入下一阶段
-}</div>
-          <p class="lang-zh">
-            <strong>计数</strong>负责把多轮动作串起来：<code>store_count</code> 记录车上已有几个方块，第一个存 300 位置，第二个存 400，第三个只吸取不存放；放的时候按计数走不同路径，放完自动减一。车满时停在 phase1 并保持气泵开启，防止方块脱落；回到 SLEEP 后再拨一次就能继续下一轮。
-          </p>
-          <p class="lang-zh">
-            上电时还要<strong>找零位</strong>：让电机缓慢顶向限位，检测力矩突变后把当前位置存成零点。这一步决定了后面所有位置指令的基准。
+            The firmware is public at <a href="https://github.com/Meng-p7/R2_kfs2026" target="_blank" rel="noopener noreferrer">Meng-p7/R2_kfs2026</a>, with the full Keil project, task and state-machine implementations, CubeMX configuration and operating notes. At ROBOCON the team earned <strong>two National Second Prizes and one National Third Prize</strong>.
           </p>
           <p class="lang-en">
-            A phase is not declared finished by a fixed delay. The firmware uses a <strong>delay plus velocity feedback</strong>: wait a little, then read the speed coming back over CAN and accept the step only when it drops below a threshold. That avoids the false arrival at the instant a motor starts from zero, without setting every wait to the slowest case.
-          </p>
-          <p class="lang-en">
-            A <strong>counter</strong> stitches repeated rounds together: <code>store_count</code> tracks how many blocks are on board; the first goes to position 300, the second to 400, and a third is picked but not stored. Placement follows a different path for each count and decrements it when done. When full, the routine holds at phase1 with the pump on so nothing drops; flicking the stick again from SLEEP starts the next round.
-          </p>
-          <p class="lang-en">
-            At power-up the arm <strong>finds its zero</strong>: motors press gently into their limit, a torque jump marks contact, and that position is saved as the origin. Every later position command is measured from it.
-          </p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">代码结构</span><span class="lang-en">Code structure</span></h2>
-        <div class="case-prose">
-          <p class="lang-zh">
-            2026 年 5 月做了一次拆分：<code>test_task.c</code> 只保留状态机主循环，负责读遥控器通道和调度；动作函数、共享变量、宏和枚举移到 <code>arm_task.c / .h</code>。这样"什么时候做"和"怎么做"分到两个文件里，改一个任务的时序不会翻到另一堆动作代码里。
-          </p>
-          <div class="case-code">application/
-├── arm_task.c / .h   # 动作函数、共享变量、宏与状态枚举
-├── test_task.c / .h  # 状态机主循环：遥控器信号 → 状态调度
-├── INS_task.c / .h   # IMU 任务
-└── led_flow_task.c   # 状态灯</div>
-          <p class="lang-en">
-            In May 2026 I split the module: <code>test_task.c</code> kept only the state-machine loop — read the remote, dispatch the state — while the action functions, shared variables, macros and enums moved into <code>arm_task.c / .h</code>. "When to act" and "how to act" then lived in separate files, so changing a task's timing no longer meant digging through action code.
-          </p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">成果</span><span class="lang-en">Outcome</span></h2>
-        <div class="case-prose">
-          <p class="lang-zh">
-            代码已公开在 <a href="https://github.com/Meng-p7/R2_kfs2026" target="_blank" rel="noopener noreferrer">Meng-p7/R2_kfs2026</a>，仓库里能看到完整工程、状态机实现和遥控器操作说明。在 Robocon 比赛中，团队共获得<strong>两个国二、一个国三</strong>（两项全国二等奖、一项全国三等奖）。
-          </p>
-          <p class="lang-en">
-            The firmware is public at <a href="https://github.com/Meng-p7/R2_kfs2026" target="_blank" rel="noopener noreferrer">Meng-p7/R2_kfs2026</a>, with the full project, the state machine and the remote-control notes. In the Robocon competition, the team earned <strong>two National Second Prizes and one National Third Prize</strong>.
+            To be precise about status: what the competition actually used were the three FDCAN buses (chassis, stair-climber and arm) and the two control channels. The onboard BMI088 Mahony attitude solver and heater control, and the TF LiDAR-assisted descent, are implemented but <strong>were not used in this competition</strong> — code-ready, not field-verified.
           </p>
         </div>
       </section>
@@ -184,16 +198,16 @@ ch10 ──&gt; TASK3(张开) ──(松开)──&gt; TASK4(闭合)</div>
         <h2 class="case-h2"><span class="lang-zh">反思</span><span class="lang-en">Reflection</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            做电控最直接的教训是：<strong>到位判断比动作本身更难</strong>。电机动起来只是开始，真正要处理的是启动瞬间的零速、限位没有明确信号、以及同一个动作在不同负载下花的时间不一样。把"延时 + 反馈"和"阶段进入时间"统一管起来之后，任务才从偶尔成功变成可以重复。
+            一块板上同时跑三路电机和两条控制通道，最难的不是让单个功能动起来，而是<strong>共享状态与时序</strong>：一个任务里的相位切换不能卡住另一个任务的电机反馈。把任务优先级、栈和入口函数固定下来之后，调试才从"碰运气"变成可复现的过程。
           </p>
           <p class="lang-zh">
-            如果再来做一次，我会把高度、位置和等待阈值收成一张参数表，让调试时改一处就能生效，而不是散在动作函数里。
+            另一条教训是文档要分清"代码里有"和"比赛用了"。姿态解算和雷达辅助下降都写完了，但没有经过现场检验；把它们标注清楚，比笼统地说"整块板都跑通了"更诚实。如果再来做一次，我会把高度、位置、等待阈值和任务参数收成一张表，让调试时改一处就生效。
           </p>
           <p class="lang-en">
-            The clearest lesson from the control side: <strong>knowing when an action has finished is harder than making it move</strong>. Motion is the easy part; the real work is the zero speed at startup, the lack of a clean limit signal, and the same move taking different amounts of time under different loads. Once delays, feedback and phase-entry times were handled consistently, the routine stopped succeeding only sometimes.
+            Running three motor buses and two control channels on one board, the hard part was not making a single feature move — it was <strong>shared state and timing</strong>: a phase switch in one task must not stall another task's motor feedback. Fixing priorities, stacks and entry points turned debugging from luck into something reproducible.
           </p>
           <p class="lang-en">
-            If I did it again, I would pull heights, positions and wait thresholds into one parameter table, so a tuning change lands in one place instead of being scattered through the action functions.
+            The other lesson is to distinguish "implemented" from "used in competition" in documentation. The attitude solver and LiDAR descent were written but never field-tested; saying so is more honest than claiming the whole board ran. If I did it again, I would pull heights, positions, wait thresholds and task parameters into one table, so a tuning change lands in one place.
           </p>
         </div>
       </section>
@@ -201,10 +215,14 @@ ch10 ──&gt; TASK3(张开) ──(松开)──&gt; TASK4(闭合)</div>
       <div class="case-links">
         <a class="case-link" href="https://github.com/Meng-p7/R2_kfs2026" target="_blank" rel="noopener noreferrer">GitHub — R2_kfs2026 <span>↗</span></a>
       </div>
-
-      <a class="case-next" href="../index.html#work">← <span class="lang-zh">回到 Selected Work</span><span class="lang-en">Back to Selected Work</span></a>
     </article>
   </main>
+
+  <a class="case-back-float" href="../index.html#work">
+    <span aria-hidden="true">←</span>
+    <span class="lang-zh">返回 Selected Work</span>
+    <span class="lang-en">Back to Selected Work</span>
+  </a>
 
   <footer class="case-foot">
     <span>Moon · <span class="lang-zh">个人网站</span><span class="lang-en">personal site</span></span>

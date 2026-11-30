@@ -25,7 +25,7 @@
   <main class="case-body">
     <article>
       <header class="case-hero">
-        <p class="case-kicker">· 04 / <span class="lang-zh">数字产品与创意实验</span><span class="lang-en">Digital Products &amp; Creative Experiments</span></p>
+        <p class="case-kicker">· 05 / <span class="lang-zh">数字产品与创意实验</span><span class="lang-en">Digital Products &amp; Creative Experiments</span></p>
         <h1 class="case-title">LifeOS</h1>
         <p class="case-lede">
           <span class="lang-zh">我的倒计时、任务、番茄钟和健身记录以前散在四个地方，复盘一次要重新拼一遍。这个项目把它们收到一个页面里，并且不假装任何数字。</span>
@@ -42,40 +42,28 @@
       </header>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">背景</span><span class="lang-en">Background</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">背景与目标</span><span class="lang-en">Background &amp; Goal</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
             准备考研的那段时间，我的计划散在几个地方：倒计时在手机壁纸，任务在聊天记录里，番茄钟用一个网页小工具，训练和体重记在表格中。每次想复盘"这周到底做得怎么样"，都得先花十分钟把数据从四个地方搬到一起。
           </p>
           <p class="lang-zh">
-            问题不在于缺工具，而在于没有一个地方能回答那个真正的问题：<strong>今天最重要的是什么，下一步做什么，离长期目标还有多远。</strong>
+            问题不在于缺工具，而在于没有一个地方能回答那个真正的问题：<strong>今天最重要的是什么，下一步做什么，离长期目标还有多远。</strong>所以目标是打开 LifeOS 就能回答这三件事，并且所有统计都来自真实记录，<strong>不内置演示数据，也不假装同步成功</strong>。
           </p>
           <p class="lang-en">
             While preparing for the postgraduate exam, my planning lived in pieces: the countdown on my phone wallpaper, tasks inside chat logs, a small web widget for the pomodoro timer, training and weight in a spreadsheet. Every time I wanted to review "how did this week actually go", I spent ten minutes moving data between four places first.
           </p>
           <p class="lang-en">
-            The problem was not a shortage of tools — it was that nothing answered the question that actually mattered: <strong>what matters most today, what to do next, and how far I am from the long-term goal.</strong>
+            The problem was not a shortage of tools — it was that nothing answered the question that actually mattered: <strong>what matters most today, what to do next, and how far I am from the long-term goal.</strong> So the goal was to answer all three on opening LifeOS, with every statistic coming from a real record — <strong>no demo data, no pretending that a sync succeeded</strong>.
           </p>
         </div>
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">目标</span><span class="lang-en">Goal</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My Contribution</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            打开 LifeOS，就知道今天最重要的事是什么、下一步做什么、离长期目标还有多远。所有统计都必须来自真实记录，<strong>不内置演示数据，也不假装同步成功</strong>。
-          </p>
-          <p class="lang-en">
-            Open LifeOS and you should know what matters most today, what to do next and how far you are from the long-term goal. Every statistic has to come from a real record — <strong>no demo data, no pretending that a sync succeeded</strong>.
-          </p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My contribution</span></h2>
-        <div class="case-prose">
-          <p class="lang-zh">
-            这是我一个人从头做起来的产品，从信息架构、界面、数据模型到部署都是我自己的决定。它没有后端：数据默认存在浏览器 localStorage，同步是可选的 Supabase，代码已就绪，按文档建表并填入项目地址与 Publishable Key 即可启用。
+            这是我一个人从头做起来的产品，从信息架构、界面、数据模型到部署都是我自己的决定。它没有默认后端：数据默认存在浏览器 localStorage，同步是可选的 Supabase，代码已就绪，按文档建表并填入项目地址与 Publishable Key 即可启用。
           </p>
           <ul class="lang-zh">
             <li>设计了整个信息架构：今日（行动中心）、任务、学习（番茄钟）、健身与增重、复盘、设置。</li>
@@ -85,7 +73,7 @@
             <li>用墓碑机制实现软删除，防止已删记录被其他设备同步回来；并做了数据导出 / 导入与 v1 旧数据自动迁移。</li>
           </ul>
           <p class="lang-en">
-            This one I built alone, from the information architecture and interface down to the data model and the deployment. There is no backend: data lives in the browser's localStorage by default, and syncing is an optional Supabase — the code is ready, and it turns on by creating the tables and filling in the project URL and publishable key.
+            This one I built alone, from the information architecture and interface down to the data model and the deployment. There is no default backend: data lives in the browser's localStorage, and syncing is an optional Supabase — the code is ready, and it turns on by creating the tables and filling in the project URL and publishable key.
           </p>
           <ul class="lang-en">
             <li>Designed the whole information architecture: Today (an action centre), Tasks, Study (pomodoro), Fitness &amp; bulking, Review, Settings.</li>
@@ -101,16 +89,18 @@
         <h2 class="case-h2"><span class="lang-zh">技术实现</span><span class="lang-en">Implementation</span></h2>
         <div class="case-prose">
           <ul class="lang-zh">
-            <li><strong>纯前端，无后端：</strong>下载 index.html 双击就能打开，不需要安装、不需要联网。</li>
+            <li><strong>纯前端，无默认后端：</strong>下载 index.html 双击就能打开，不需要安装、不需要联网。</li>
             <li><strong>本地优先：</strong>数据默认存 localStorage；顶栏的同步芯片真实反映"本地模式 / 同步中 / 已同步 / 离线 / 失败"五种状态。</li>
             <li><strong>可选云同步：</strong>按 docs/SUPABASE_SETUP.md 建表后填写项目地址与 Publishable Key；首次登录会合并本地与云端数据，不会被空云端覆盖。</li>
+            <li><strong>关于 Local-first 标签：</strong>仓库里的 <code>supabase/migrations/0001_init.sql</code> 与 <code>0002_rls.sql</code> 是可选云同步的建表与行级权限脚本，按文档配置后才启用；它们不是默认运行路径，本地存储仍然是数据主场。</li>
             <li><strong>响应式：</strong>手机浏览器布局已适配，使用底部导航。</li>
             <li><strong>没有内置 AI：</strong>所有统计数字均来自真实记录，不含任何演示数据。</li>
           </ul>
           <ul class="lang-en">
-            <li><strong>Front-end only, no backend:</strong> download index.html, open it, no install and no network needed.</li>
+            <li><strong>Front-end only, no default backend:</strong> download index.html, open it, no install and no network needed.</li>
             <li><strong>Local-first:</strong> data lives in localStorage by default, and the sync chip in the header reports the real state — local, syncing, synced, offline or failed.</li>
             <li><strong>Optional cloud sync:</strong> create the tables per docs/SUPABASE_SETUP.md and fill in the project URL and publishable key; the first login merges local and cloud data rather than letting an empty cloud overwrite it.</li>
+            <li><strong>About the Local-first label:</strong> <code>supabase/migrations/0001_init.sql</code> and <code>0002_rls.sql</code> in the repository are table and row-level-security scripts for the optional cloud sync. They are enabled only after following the setup doc; they are not the default path — local storage remains where the data lives.</li>
             <li><strong>Responsive:</strong> the mobile layout is adapted, with bottom navigation.</li>
             <li><strong>No built-in AI:</strong> every number comes from a real record — there is no demo data anywhere in it.</li>
           </ul>
@@ -118,7 +108,7 @@
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">成果</span><span class="lang-en">Outcome</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">成果与状态</span><span class="lang-en">Results &amp; Status</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
             它现在是我每天真正在用的东西：考试倒计时、科目任务、番茄钟、增重训练与体重、每日与每周复盘都在同一个页面里。线上版在 GitHub Pages 上，手机端用底部导航；本地版是一个可以直接双击打开的 HTML 文件。
@@ -157,10 +147,14 @@
         <a class="case-link" href="https://meng-p7.github.io/LifeOs/" target="_blank" rel="noopener noreferrer">Online <span>↗</span></a>
         <a class="case-link" href="https://github.com/Meng-p7/LifeOs" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
       </div>
-
-      <a class="case-next" href="../index.html#work">← <span class="lang-zh">回到 Selected Work</span><span class="lang-en">Back to Selected Work</span></a>
     </article>
   </main>
+
+  <a class="case-back-float" href="../index.html#work">
+    <span aria-hidden="true">←</span>
+    <span class="lang-zh">返回 Selected Work</span>
+    <span class="lang-en">Back to Selected Work</span>
+  </a>
 
   <footer class="case-foot">
     <span>Moon · <span class="lang-zh">个人网站</span><span class="lang-en">personal site</span></span>

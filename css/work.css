@@ -114,7 +114,8 @@ html[data-lang="en"] .lang-zh { display: none; }
 .case-body {
   width: min(1180px, 92vw);
   margin: 0 auto;
-  padding-bottom: clamp(4rem, 10vh, 8rem);
+  /* extra tail room so the fixed capsule never sits on the last line */
+  padding-bottom: clamp(6rem, 12vh, 9rem);
 }
 
 .case-hero {
@@ -320,21 +321,44 @@ html[data-lang="en"] .lang-zh { display: none; }
 
 .case-link:hover { gap: 0.8rem; border-color: var(--accent-blue); }
 
-.case-next {
+/* ---------- the fixed way back ----------
+   Every case page carries the same capsule so the way out is reachable at
+   any scroll position. Slightly translucent with a blur: readable over the
+   paper, small enough not to sit on the middle of the text. */
+.case-back-float {
+  position: fixed;
+  right: clamp(0.9rem, 2.6vw, 2rem);
+  bottom: calc(clamp(0.9rem, 2.6vw, 1.8rem) + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  max-width: calc(100vw - 1.8rem);
+  padding: 0.62rem 1.05rem;
+  border: 1px solid rgba(23, 23, 23, 0.12);
+  border-radius: 999px;
+  background: rgba(246, 243, 235, 0.84);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(35, 30, 20, 0.16);
   font-family: var(--mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: 0.2rem;
-  transition: color 0.22s ease, border-color 0.22s ease;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.case-next:hover { color: var(--ink); border-color: var(--ink); }
+.case-back-float:hover {
+  background: rgba(23, 23, 23, 0.92);
+  color: var(--paper);
+  transform: translateY(-2px);
+}
+
+.case-back-float:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+}
 
 .case-foot {
   width: min(1180px, 92vw);
@@ -363,4 +387,13 @@ html[data-lang="en"] .lang-zh { display: none; }
   .case-h2 { padding-top: 0; }
   .case-prose p { font-size: 0.98rem; }
   .case-cover { border-radius: 3px; }
+}
+
+@media (max-width: 520px) {
+  .case-back-float {
+    right: 0.9rem;
+    bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.55rem 0.85rem;
+    font-size: 0.66rem;
+  }
 }

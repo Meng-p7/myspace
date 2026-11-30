@@ -42,7 +42,7 @@
       </header>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">背景</span><span class="lang-en">Background</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">背景与目标</span><span class="lang-en">Background &amp; Goal</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
             双臂折叠毛巾看起来是个"显然可以做到"的任务，但把它放到真实的桌面上、让毛巾随机摆放之后，难点立刻分成两块：一是策略能不能<strong>稳定抓住指定的角</strong>；二是抓住之后，能不能把抬升、折叠、释放这一整套动作做完。
@@ -50,30 +50,23 @@
           <p class="lang-zh">
             我们最初用直接模仿学习训练，机器人能把机械臂带到毛巾附近，却经常在合拢的一瞬间夹空。多视角与执行步长筛查进一步确认了两件事：没有训练过的视角不能直接替换，更短的动作执行段也不会自动提高闭环精度。
           </p>
+          <p class="lang-zh">
+            目标是让双臂系统在随机摆放的毛巾上稳定完成整条折叠流程，同时回答一个更具体的问题：<strong>在策略会失败的地方引入人工接管，这些纠偏轨迹应该怎么用？</strong>从头训练，还是继承已有的基础能力继续微调？
+          </p>
           <p class="lang-en">
             Folding a towel with two arms looks like something that should obviously work. Put the towel on a real desk, in a random pose, and the difficulty splits in two: can the policy <strong>reliably grasp the designated corner</strong>, and once it has hold, can it finish the lift, the fold and the release?
           </p>
           <p class="lang-en">
             Direct imitation learning got the arms to the towel and then dropped it at the last moment. Screening across views and action-chunk lengths confirmed two things: an untrained camera view cannot simply be swapped in, and a shorter action chunk does not by itself tighten the closed loop.
           </p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">目标</span><span class="lang-en">Goal</span></h2>
-        <div class="case-prose">
-          <p class="lang-zh">
-            让双臂系统在随机摆放的毛巾上稳定完成整条折叠流程，同时回答一个更具体的问题：<strong>在策略会失败的地方引入人工接管，这些纠偏轨迹应该怎么用？</strong>
-            从头训练，还是继承已有的基础能力继续微调？
-          </p>
           <p class="lang-en">
-            Get a dual-arm system through the whole fold on randomly placed towels, and answer a sharper question along the way: <strong>when a human takes over exactly where the policy fails, how should those corrective trajectories be used?</strong> Train from scratch, or fine-tune on top of what already works?
+            The goal was a full fold on randomly placed towels, plus a sharper question along the way: <strong>when a human takes over exactly where the policy fails, how should those corrective trajectories be used?</strong> Train from scratch, or fine-tune on top of what already works?
           </p>
         </div>
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My contribution</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My Contribution</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
             我是这个项目的作者之一（孟想，与华东理工大学的刘明哲共同完成，指导教师为上海交通大学人工智能学院的郭宁），整个暑期在类人智能实验室（HIROL，团队由连文昭教授带领）完成。
@@ -100,21 +93,21 @@
         <h2 class="case-h2"><span class="lang-zh">技术实现</span><span class="lang-en">Implementation</span></h2>
         <div class="case-prose">
           <p class="lang-zh">
-            这不是一个新的机器人软件框架：机器人、相机、遥操作、策略推理、控制权切换和数据录制都跑在 physical_ai_runtime 里，这个仓库只保留实验设计、过程和结果。
+            这不是一个新的机器人软件框架：机器人、相机、遥操作、策略推理、控制权切换和数据录制都跑在 <a href="https://github.com/dream25851/physical_ai_runtime" target="_blank" rel="noopener noreferrer">dream25851/physical_ai_runtime</a> 里；训练与实验代码在 <a href="https://github.com/dream25851/ACT" target="_blank" rel="noopener noreferrer">dream25851/ACT</a>。这个仓库只保留实验设计、过程和结果。
           </p>
           <pre class="case-code lang-zh">Orbbec 顶部相机 + 左右腕部相机 + 14 维双臂状态
-                         │
-                         ▼
-              physical_ai_runtime
-      ┌───────────┬───────────┬───────────┐
-      │ ACT 推理   │ RMI 控制权 │ Episode 录制 │
-      └───────────┴───────────┴───────────┘
-              │                 ▲
-              ▼                 │
-       双 Piper follower     双 leader 人工接管
-              │
-              ▼
-       MCAP / HIL 轨迹 → LeRobot 数据 → ACT 训练</pre>
+                │
+                ▼
+     physical_ai_runtime
+     ├─ ACT 推理
+     ├─ RMI 控制权切换
+     └─ Episode 录制
+                │
+                ▼
+     双 Piper follower 执行 / 双 leader 人工接管
+                │
+                ▼
+     MCAP / HIL 轨迹 → LeRobot 数据 → ACT 训练</pre>
           <ul class="lang-zh">
             <li>两台 Piper follower 负责执行，双 leader 用于示教与 HIL 接管。</li>
             <li>模型输入是顶视图、左右腕部 RGB 与 14 维机器人状态，输出是左右臂与夹爪的 14 维关节参考。</li>
@@ -122,21 +115,21 @@
             <li>三条训练路线：base20k（100 条示教直接抓角，20k steps）、scratch20k（101 条 HIL 完整任务轨迹从头训练，20k steps）、finetune10k（从 base20k 初始化，在同一批 HIL 数据上微调 10k steps）。</li>
           </ul>
           <p class="lang-en">
-            This is not a new robot software framework. The robots, cameras, teleoperation, policy inference, authority switching and recording all live in <strong>physical_ai_runtime</strong>; this repository keeps the experiment design, the process and the results.
+            This is not a new robot software framework. The robots, cameras, teleoperation, policy inference, authority switching and recording all live in <a href="https://github.com/dream25851/physical_ai_runtime" target="_blank" rel="noopener noreferrer">dream25851/physical_ai_runtime</a>; training and experiment code lives in <a href="https://github.com/dream25851/ACT" target="_blank" rel="noopener noreferrer">dream25851/ACT</a>. This repository keeps the experiment design, the process and the results.
           </p>
           <pre class="case-code lang-en">Orbbec top camera + wrist RGB + 14-dim bimanual state
-                         │
-                         ▼
-              physical_ai_runtime
-      ┌───────────┬───────────┬───────────┐
-      │ ACT 推理   │ RMI 控制权 │ Episode 录制 │
-      └───────────┴───────────┴───────────┘
-              │                 ▲
-              ▼                 │
-       双 Piper follower     双 leader 人工接管
-              │
-              ▼
-       MCAP / HIL 轨迹 → LeRobot 数据 → ACT 训练</pre>
+                │
+                ▼
+     physical_ai_runtime
+     ├─ ACT inference
+     ├─ RMI authority switch
+     └─ Episode recorder
+                │
+                ▼
+     Piper followers execute / leader arms take over
+                │
+                ▼
+     MCAP / HIL trajectories → LeRobot data → ACT training</pre>
           <ul class="lang-en">
             <li>Two Piper followers execute; two leader arms are used for demonstrations and HIL takeovers.</li>
             <li>The policy reads the overhead view, the two wrist cameras and a 14-dim robot state, and writes 14-dim joint references for both arms and grippers.</li>
@@ -147,7 +140,7 @@
       </section>
 
       <section class="case-section">
-        <h2 class="case-h2"><span class="lang-zh">成果</span><span class="lang-en">Results</span></h2>
+        <h2 class="case-h2"><span class="lang-zh">成果与状态</span><span class="lang-en">Results &amp; Status</span></h2>
         <div class="case-prose">
           <div class="case-table-wrap">
             <table class="case-table">
@@ -222,10 +215,14 @@
         <a class="case-link" href="https://github.com/dream25851/physical_ai_runtime" target="_blank" rel="noopener noreferrer">physical_ai_runtime <span>↗</span></a>
         <a class="case-link" href="https://dream25851.github.io/Bimanual_Folding/" target="_blank" rel="noopener noreferrer">Project page <span>↗</span></a>
       </div>
-
-      <a class="case-next" href="../index.html#work">← <span class="lang-zh">回到 Selected Work</span><span class="lang-en">Back to Selected Work</span></a>
     </article>
   </main>
+
+  <a class="case-back-float" href="../index.html#work">
+    <span aria-hidden="true">←</span>
+    <span class="lang-zh">返回 Selected Work</span>
+    <span class="lang-en">Back to Selected Work</span>
+  </a>
 
   <footer class="case-foot">
     <span>Moon · <span class="lang-zh">个人网站</span><span class="lang-en">personal site</span></span>

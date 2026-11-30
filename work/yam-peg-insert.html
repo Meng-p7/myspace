@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f6f3eb'/%3E%3Ccircle cx='21' cy='13' r='9' fill='%23171717'/%3E%3Ccircle cx='24' cy='22' r='2.4' fill='%232563eb'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/work.css" />
 </head>
 <body>
@@ -25,144 +25,141 @@
   <main class="case-body">
     <article>
       <header class="case-hero">
-        <a class="case-back" href="../index.html#work">
-          <span class="lang-zh">← 返回首页</span>
-          <span class="lang-en">← Back to index</span>
-        </a>
-        <p class="case-kicker">
-          <span class="lang-zh">· 04 / 工程与机器人</span>
-          <span class="lang-en">· 04 / ENGINEERING &amp; ROBOTICS</span>
-        </p>
+        <p class="case-kicker">· 04 / <span class="lang-zh">工程与机器人</span><span class="lang-en">Engineering &amp; Robotics</span></p>
         <h1 class="case-title">yam-peg-insert</h1>
         <p class="case-lede">
           <span class="lang-zh">基于 MuJoCo Menagerie i2rt_yam 与 MjSpec 的精密插销基准：6-DoF IK 基准达成 98% 成功率，ACT+TE 消融实验达到 66% 成功率。</span>
           <span class="lang-en">Precision peg-in-hole benchmark built on MuJoCo Menagerie i2rt_yam and MjSpec: 6-DoF IK oracle achieves 98% success, with ACT+TE ablation reaching 66%.</span>
         </p>
-        <dl class="case-meta">
-          <div>
-            <dt><span class="lang-zh">角色</span><span class="lang-en">Role</span></dt>
-            <dd><span class="lang-zh">作者 · 仿真基准</span><span class="lang-en">Author · Simulation Benchmark</span></dd>
-          </div>
-          <div>
-            <dt><span class="lang-zh">时间</span><span class="lang-en">Year</span></dt>
-            <dd>2026</dd>
-          </div>
-          <div>
-            <dt><span class="lang-zh">技术栈</span><span class="lang-en">Stack</span></dt>
-            <dd>MuJoCo · MjSpec · ACT · LeRobot</dd>
-          </div>
-          <div>
-            <dt><span class="lang-zh">代码仓库</span><span class="lang-en">Repo</span></dt>
-            <dd><a href="https://github.com/Meng-p7/yam-peg-insert" target="_blank" rel="noopener noreferrer">Meng-p7/yam-peg-insert</a></dd>
-          </div>
-        </dl>
+        <div class="case-meta">
+          <span>2026</span>
+          <span><span class="lang-zh">作者 · 仿真基准</span><span class="lang-en">Author · Simulation benchmark</span></span>
+          <span>MuJoCo · MjSpec · ACT · LeRobot</span>
+        </div>
+        <figure class="case-cover">
+          <img src="../assets/yam-peg-insert.webp" alt="The i2rt_yam arm aligning a peg with a hole in the MuJoCo simulation" />
+        </figure>
       </header>
 
       <section class="case-section">
-        <h2><span class="lang-zh">背景</span><span class="lang-en">Background</span></h2>
-        <p>
-          <span class="lang-zh">精密插销（peg-in-hole）对亚毫米级对齐、接触力学建模与多视角视觉反馈极为敏感。项目基于 MuJoCo Menagerie 的 i2rt_yam 机械臂与 MjSpec 构建了可复现的精密插销仿真环境与训练评测闭环。</span>
-          <span class="lang-en">Precision peg-in-hole manipulation is highly sensitive to sub-millimeter alignment, contact dynamics, and multi-view visual feedback. Built on MuJoCo Menagerie's i2rt_yam arm and MjSpec, this project establishes a reproducible simulation benchmark and end-to-end training/evaluation loop.</span>
-        </p>
-      </section>
-
-      <section class="case-section">
-        <h2><span class="lang-zh">目标</span><span class="lang-en">Goal</span></h2>
-        <p>
-          <span class="lang-zh">提供稳定、高速的 6-DoF 精密插销专家数据采集管线（100% / 98% 级专家基准），并通过不同策略架构与时序集成（Temporal Ensembling）消融，定量评估模仿学习在高精度接触任务上的瓶颈与改进空间。</span>
-          <span class="lang-en">Provide a stable, high-speed 6-DoF expert data collection pipeline (98%-level oracle) and systematically benchmark imitation learning policies and Temporal Ensembling (TE) ablations on tight-tolerance contact-rich insertion.</span>
-        </p>
-      </section>
-
-      <section class="case-section">
-        <h2><span class="lang-zh">我的贡献</span><span class="lang-en">What I Built</span></h2>
-        <ul>
-          <li>
-            <span class="lang-zh">基于 MuJoCo MjSpec 程序化组装 i2rt_yam 机械臂、双视角相机与可调公差插销-孔座场景，并完成接触参数标定。</span>
-            <span class="lang-en">Programmatically assembled the i2rt_yam arm, dual-camera setup, and tolerance-configurable peg-and-hole scene via MuJoCo MjSpec with tuned contact physics.</span>
-          </li>
-          <li>
-            <span class="lang-zh">实现 6-DoF 逆运动学（IK）专家轨迹生成器，覆盖随机初始位姿与孔位扰动，在 50 次评估中达成 98% 成功率并生成公开数据集 <code>dream0906/yam</code>。</span>
-            <span class="lang-en">Implemented a 6-DoF IK oracle trajectory generator across randomized initial poses and hole perturbations, achieving 98% success over 50 eval episodes and publishing dataset <code>dream0906/yam</code>.</span>
-          </li>
-          <li>
-            <span class="lang-zh">搭建 LeRobot 策略训练与评测管线，完成 ACT、ACT + Temporal Ensembling（TE）及 Diffusion Policy 的对比消融实验。</span>
-            <span class="lang-en">Built the LeRobot training and evaluation pipeline to run controlled ablations comparing ACT, ACT + Temporal Ensembling (TE), and Diffusion Policy.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="case-section">
-        <h2><span class="lang-zh">实测与消融</span><span class="lang-en">Benchmarks &amp; Ablation</span></h2>
-        <div class="case-table-wrap">
-          <table class="case-table">
-            <thead>
-              <tr>
-                <th><span class="lang-zh">策略 / 基准</span><span class="lang-en">Policy / Baseline</span></th>
-                <th><span class="lang-zh">成功率</span><span class="lang-en">Success Rate</span></th>
-                <th><span class="lang-zh">关键说明</span><span class="lang-en">Notes</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>6-DoF IK Oracle</td>
-                <td>98% (49 / 50)</td>
-                <td><span class="lang-zh">用于高质量示范采集的几何专家基准</span><span class="lang-en">Geometric oracle used for high-quality demonstration generation</span></td>
-              </tr>
-              <tr>
-                <td>ACT + TE</td>
-                <td>66% (33 / 50)</td>
-                <td><span class="lang-zh">加入 Temporal Ensembling 后显著抑制插入段抖动</span><span class="lang-en">Temporal Ensembling significantly reduces jitter during insertion</span></td>
-              </tr>
-              <tr>
-                <td>ACT (baseline)</td>
-                <td>54% (27 / 50)</td>
-                <td><span class="lang-zh">无时序集成时接触阶段易出现轻微卡滞</span><span class="lang-en">More prone to slight jamming near contact without ensembling</span></td>
-              </tr>
-              <tr>
-                <td>Diffusion Policy</td>
-                <td>48% (24 / 50)</td>
-                <td><span class="lang-zh">相同训练预算下对亚毫米对齐收敛较慢</span><span class="lang-en">Slower convergence on sub-millimeter alignment under matched budget</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <h2 class="case-h2"><span class="lang-zh">背景与目标</span><span class="lang-en">Background &amp; Goal</span></h2>
+        <div class="case-prose">
+          <p class="lang-zh">
+            精密插销（peg-in-hole）对亚毫米级对齐、接触力学建模与多视角视觉反馈极为敏感。项目基于 MuJoCo Menagerie 的 i2rt_yam 机械臂与 MjSpec 构建了可复现的精密插销仿真环境与训练评测闭环。
+          </p>
+          <p class="lang-zh">
+            目标是提供稳定、高速的 6-DoF 精密插销专家数据采集管线（98% 级专家基准），并通过不同策略架构与时序集成（Temporal Ensembling）消融，定量评估模仿学习在高精度接触任务上的瓶颈与改进空间。
+          </p>
+          <p class="lang-en">
+            Precision peg-in-hole manipulation is highly sensitive to sub-millimeter alignment, contact dynamics, and multi-view visual feedback. Built on MuJoCo Menagerie's i2rt_yam arm and MjSpec, this project establishes a reproducible simulation benchmark and end-to-end training/evaluation loop.
+          </p>
+          <p class="lang-en">
+            The goal was a stable, high-speed 6-DoF expert data pipeline (a 98%-level oracle) and a systematic benchmark of imitation-learning policies and Temporal Ensembling (TE) ablations on tight-tolerance, contact-rich insertion.
+          </p>
         </div>
       </section>
 
       <section class="case-section">
-        <h2><span class="lang-zh">反思</span><span class="lang-en">Reflection</span></h2>
-        <p>
-          <span class="lang-zh">时序集成（TE）能有效平滑高频动作抖动，从而大幅提升插销阶段的一次通过率；但纯视觉策略在最后 1–2 mm 的盲区卡滞仍受限于腕部视角遮挡与缺乏力/触觉反馈，这也是后续引入合规控制与触觉表征的重点方向。</span>
-          <span class="lang-en">Temporal Ensembling effectively smooths high-frequency action jitter and boosts insertion pass rates. However, pure vision policies still struggle with the final 1–2 mm due to wrist-view occlusion and lack of force/tactile feedback—motivating future work on compliant control and tactile representations.</span>
-        </p>
+        <h2 class="case-h2"><span class="lang-zh">我的贡献</span><span class="lang-en">My Contribution</span></h2>
+        <div class="case-prose">
+          <ul class="lang-zh">
+            <li>基于 MuJoCo MjSpec 程序化组装 i2rt_yam 机械臂、双视角相机与可调公差插销-孔座场景，并完成接触参数标定。</li>
+            <li>实现 6-DoF 逆运动学（IK）专家轨迹生成器，覆盖随机初始位姿与孔位扰动，在 50 次评估中达成 98% 成功率并生成公开数据集 <code>dream0906/yam</code>。</li>
+            <li>搭建 LeRobot 策略训练与评测管线，完成 ACT、ACT + Temporal Ensembling（TE）及 Diffusion Policy 的对比消融实验。</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Programmatically assembled the i2rt_yam arm, dual-camera setup, and tolerance-configurable peg-and-hole scene via MuJoCo MjSpec with tuned contact physics.</li>
+            <li>Implemented a 6-DoF IK oracle trajectory generator across randomized initial poses and hole perturbations, achieving 98% success over 50 eval episodes and publishing dataset <code>dream0906/yam</code>.</li>
+            <li>Built the LeRobot training and evaluation pipeline to run controlled ablations comparing ACT, ACT + Temporal Ensembling (TE), and Diffusion Policy.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="case-section">
+        <h2 class="case-h2"><span class="lang-zh">技术实现</span><span class="lang-en">Implementation</span></h2>
+        <div class="case-prose">
+          <p class="lang-zh">
+            场景由 MjSpec 程序化生成，公差、相机位姿与初始扰动都可以单独改动；专家轨迹用 6-DoF IK 求解，采集到的数据转成 LeRobot 格式后喂给几种策略，用同一批评测场景比较成功率。
+          </p>
+          <p class="lang-en">
+            The scene is generated programmatically with MjSpec, so tolerance, camera poses and initial perturbations can be changed independently. Expert trajectories come from a 6-DoF IK solver; the collected data is converted to LeRobot format and several policies are compared on the same evaluation scenes.
+          </p>
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th><span class="lang-zh">策略 / 基准</span><span class="lang-en">Policy / Baseline</span></th>
+                  <th><span class="lang-zh">成功率</span><span class="lang-en">Success Rate</span></th>
+                  <th><span class="lang-zh">关键说明</span><span class="lang-en">Notes</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>6-DoF IK Oracle</td>
+                  <td>98% (49 / 50)</td>
+                  <td><span class="lang-zh">用于高质量示范采集的几何专家基准</span><span class="lang-en">Geometric oracle used for high-quality demonstration generation</span></td>
+                </tr>
+                <tr>
+                  <td>ACT + TE</td>
+                  <td>66% (33 / 50)</td>
+                  <td><span class="lang-zh">加入 Temporal Ensembling 后显著抑制插入段抖动</span><span class="lang-en">Temporal Ensembling significantly reduces jitter during insertion</span></td>
+                </tr>
+                <tr>
+                  <td>ACT (baseline)</td>
+                  <td>54% (27 / 50)</td>
+                  <td><span class="lang-zh">无时序集成时接触阶段易出现轻微卡滞</span><span class="lang-en">More prone to slight jamming near contact without ensembling</span></td>
+                </tr>
+                <tr>
+                  <td>Diffusion Policy</td>
+                  <td>48% (24 / 50)</td>
+                  <td><span class="lang-zh">相同训练预算下对亚毫米对齐收敛较慢</span><span class="lang-en">Slower convergence on sub-millimeter alignment under matched budget</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="case-section">
+        <h2 class="case-h2"><span class="lang-zh">成果与状态</span><span class="lang-en">Results &amp; Status</span></h2>
+        <div class="case-prose">
+          <p class="lang-zh">
+            6-DoF IK 专家基准在 50 次评估中达成 98%（49/50），ACT + TE 消融达到 66%（33/50）。专家示范数据集 <code>dream0906/yam</code> 已公开，代码在 <a href="https://github.com/Meng-p7/yam-peg-insert" target="_blank" rel="noopener noreferrer">Meng-p7/yam-peg-insert</a>，包含场景生成、轨迹采集、训练与评测脚本。
+          </p>
+          <p class="lang-en">
+            The 6-DoF IK oracle reached 98% (49/50) over 50 evaluation episodes, and the ACT + TE ablation reached 66% (33/50). The expert demonstration dataset <code>dream0906/yam</code> is public, and the code at <a href="https://github.com/Meng-p7/yam-peg-insert" target="_blank" rel="noopener noreferrer">Meng-p7/yam-peg-insert</a> includes scene generation, trajectory collection, training and evaluation scripts.
+          </p>
+        </div>
+      </section>
+
+      <section class="case-section">
+        <h2 class="case-h2"><span class="lang-zh">反思</span><span class="lang-en">Reflection</span></h2>
+        <div class="case-prose">
+          <p class="lang-zh">
+            时序集成（TE）能有效平滑高频动作抖动，从而大幅提升插销阶段的一次通过率；但纯视觉策略在最后 1–2 mm 的盲区卡滞仍受限于腕部视角遮挡与缺乏力/触觉反馈，这也是后续引入合规控制与触觉表征的重点方向。
+          </p>
+          <p class="lang-en">
+            Temporal Ensembling effectively smooths high-frequency action jitter and boosts insertion pass rates. However, pure vision policies still struggle with the final 1–2 mm due to wrist-view occlusion and lack of force/tactile feedback — motivating future work on compliant control and tactile representations.
+          </p>
+        </div>
       </section>
 
       <div class="case-links">
-        <a href="https://github.com/Meng-p7/yam-peg-insert" target="_blank" rel="noopener noreferrer">
-          <span class="lang-zh">GitHub 仓库</span>
-          <span class="lang-en">GitHub Repository</span>
-        </a>
-        <a href="https://huggingface.co/datasets/dream0906/yam" target="_blank" rel="noopener noreferrer">
-          <span class="lang-zh">Hugging Face 数据集</span>
-          <span class="lang-en">Hugging Face Dataset</span>
-        </a>
+        <a class="case-link" href="https://github.com/Meng-p7/yam-peg-insert" target="_blank" rel="noopener noreferrer">GitHub repository <span>↗</span></a>
+        <a class="case-link" href="https://huggingface.co/datasets/dream0906/yam" target="_blank" rel="noopener noreferrer">Hugging Face dataset <span>↗</span></a>
       </div>
-
-      <nav class="case-next" aria-label="Next case study">
-        <a href="piper-sim.html">
-          <span>
-            <small><span class="lang-zh">上一个项目</span><span class="lang-en">Previous project</span></small>
-            <strong>PiperSim</strong>
-          </span>
-          <span aria-hidden="true">←</span>
-        </a>
-      </nav>
     </article>
   </main>
 
+  <a class="case-back-float" href="../index.html#work">
+    <span aria-hidden="true">←</span>
+    <span class="lang-zh">返回 Selected Work</span>
+    <span class="lang-en">Back to Selected Work</span>
+  </a>
+
   <footer class="case-foot">
-    <span>© Moon</span>
-    <a href="../index.html#home"><span class="lang-zh">返回首页</span><span class="lang-en">Back to home</span></a>
+    <span>Moon · <span class="lang-zh">个人网站</span><span class="lang-en">personal site</span></span>
+    <span>2026</span>
   </footer>
 
   <script src="../js/case.js" defer></script>
