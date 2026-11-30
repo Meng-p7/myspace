@@ -3,8 +3,9 @@
    Requires js/data.js (I18N, currentLang) to be loaded first.
 
    Performance model: section geometry is measured once per
-   layout change (resize / content swap / image load) and kept
-   in M. Scroll frames only read window.scrollY and write
+   layout change (width/orientation change / content swap / image load)
+   and kept in M; viewport height is pinned to 100svh. Scroll frames
+   only read window.scrollY and write
    cached, de-duplicated style values — no layout reads inside
    the animation frame, no writes for unchanged values.
 ========================================================= */
@@ -317,20 +318,10 @@ homeLayer.addEventListener("pointermove", (e) => {
   }
 });
 
-/* Pull-to-refresh guard for older iOS Safari, which ignores
-   `overscroll-behavior`. Block ONLY a downward pull while the page is at the
-   very top over Home — never normal scrolling, never the spotlight follow.
-   Modern Chrome/Safari already handle this in CSS; this is a narrow fallback. */
-let homeTouchStartY = 0;
-homeLayer.addEventListener("touchstart", (e) => {
-  homeTouchStartY = e.touches.length ? e.touches[0].clientY : 0;
-}, { passive: true });
-homeLayer.addEventListener("touchmove", (e) => {
-  if (window.scrollY > 1) return;                       // scrolled down: let native scroll run
-  const t = e.touches[0];
-  if (!t || t.clientY <= homeTouchStartY + 1) return;   // not pulling downward
-  e.preventDefault();                                    // suppress refresh only
-}, { passive: false });
+/* Pull-to-refresh is handled by `html { overscroll-behavior-y: none; }`.
+   A non-passive touchmove listener on Home made WebKit wait for the main
+   thread before every touch scroll, so this guard was removed entirely —
+   including the passive touchstart that only fed it. */
 
 function spotLoopAllowed() {
   return isCoarsePointer && !prefersReducedMotion && lastP.reveal < 0.5;
@@ -488,6 +479,25 @@ function applyFiberMode() {
   }
 }
 
+/* ---- a viewport height that does not move under your fingers ----------
+   iOS Safari expands/collapses its toolbar mid-swipe. window.innerHeight
+   (and 100dvh) follow that animation, so rewriting M.vh from it made every
+   scroll progress jump. 100svh is the smallest viewport: a fixed number
+   until the width/orientation actually changes. The CSS now uses the same
+   unit for every section height, so layout and JS geometry agree. */
+const vhProbe = document.createElement("div");
+vhProbe.setAttribute("aria-hidden", "true");
+vhProbe.style.cssText =
+  "position:absolute;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+document.documentElement.appendChild(vhProbe);
+
+function stableViewportHeight() {
+  const h = vhProbe.getBoundingClientRect().height;
+  return Math.round(h) || window.innerHeight;
+}
+
+/* width of the last real layout change; iOS toolbar resizes are height-only */
+let lastMetricsWidth = window.innerWidth;
 let metricsRaf = 0;
 function scheduleMetricsRefresh() {
   if (metricsRaf) return;
@@ -499,7 +509,7 @@ function scheduleMetricsRefresh() {
 
 function refreshMetrics() {
   M.vw = window.innerWidth;
-  M.vh = window.innerHeight;
+  M.vh = stableViewportHeight();
   M.runway = homeRunway.offsetHeight;
   M.workTop = pageTop(workSection);
   M.workTitleTop = pageTop(workTitleEl);
@@ -605,8 +615,22 @@ window.addEventListener("scroll", () => {
     });
   }
 }, { passive: true });
-window.addEventListener("resize", scheduleMetricsRefresh);
-window.addEventListener("orientationchange", scheduleMetricsRefresh);
+/* A height-only resize on iOS is just the address bar collapsing/expanding:
+   the stable svh height is unchanged, so re-measuring mid-swipe would only
+   shift section offsets and restart every scroll animation. Ignore those;
+   refresh on real width/orientation changes and on desktop window resizes
+   (where svh itself actually changes). */
+function onViewportResize() {
+  const vw = window.innerWidth;
+  if (vw === lastMetricsWidth && stableViewportHeight() === M.vh) return;
+  lastMetricsWidth = vw;
+  scheduleMetricsRefresh();
+}
+window.addEventListener("resize", onViewportResize);
+window.addEventListener("orientationchange", () => {
+  lastMetricsWidth = window.innerWidth;
+  scheduleMetricsRefresh();
+});
 
 /* =========================================================
    ENDING SUBTLE MOUSE PARALLAX
