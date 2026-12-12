@@ -446,21 +446,9 @@ html[data-lang="en"] .lang-zh { display: none; }
    negative z-index: they paint above the section's own background and below
    its text, so the sheet finally reads as paper without ever touching a
    glyph. (They used to sit in .paper-surface, which the opaque section
-   background painted over — the scroll animation drove a layer nobody saw.) */
-.paper-fiber-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  z-index: -2;
-  pointer-events: none;
-  opacity: 0.42;
-  filter: url(#paper-fiber);
-  background: var(--paper);
-  mix-blend-mode: multiply;
-}
-
+   background painted over — the scroll animation drove a layer nobody saw.)
+   The grain itself is a background layer of the section (--fiber-tile, set
+   by js/main.js), never a separate blended element. */
 .paper-sketch-decor {
   position: absolute;
   top: 0;
@@ -561,9 +549,15 @@ html[data-lang="en"] .lang-zh { display: none; }
      there is no empty-paper waiting gap */
   z-index: 1;
   padding: clamp(44px, 7vh, 72px) 0 clamp(5rem, 12vh, 10rem);
+  /* --fiber-tile is the baked paper grain (js/main.js). As a background
+     layer it is part of the section's own paint, so it can never be
+     composited in front of the text. */
   background:
+    var(--fiber-tile, none),
     radial-gradient(120% 80% at 80% 0%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 60%),
     linear-gradient(to bottom, var(--paper-warm) 0%, var(--paper) 18%, var(--paper) 82%, var(--paper-warm) 100%);
+  background-size: 160px 160px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
 }
 
 .work-inner {

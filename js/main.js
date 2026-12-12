@@ -403,7 +403,6 @@ const homeRunway = document.getElementById("homeRunway");
 const paperCurlLip = document.getElementById("paperCurlLip");
 const paperCastShadow = document.getElementById("paperCastShadow");
 const paperSketchDecor = document.getElementById("paperSketchDecor");
-const paperFiberLayer = document.querySelector(".paper-fiber-layer");
 
 const workSection = document.getElementById("work");
 const workHandover = document.getElementById("workHandover");
@@ -435,61 +434,45 @@ function pageTop(el) {
   return t;
 }
 
-/* Paper fiber: the SVG turbulence filter is gorgeous on desktop but
-   re-rasterises under scroll on phones. Bake an equivalent warm speckle
-   tile once into a canvas and repeat it — same look, zero filter cost. */
-let fiberTile = null;
+/* Paper fibre: a baked warm speckle tile, used as one more background layer
+   on .work-section itself. It used to be a separate element stacked with a
+   negative z-index and mix-blend-mode; on iOS Safari that layer could end up
+   composited in front of the text and wash the whole top of the page out.
+   As a background layer it is part of the section's own paint, so nothing can
+   ever draw it over a glyph. */
 function makeFiberTile() {
   const c = document.createElement("canvas");
-  c.width = c.height = 120;
+  c.width = c.height = 160;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#f6f3eb";
-  ctx.fillRect(0, 0, 120, 120);
-  for (let i = 0; i < 2400; i++) {
-    const x = Math.random() * 120, y = Math.random() * 120;
+  ctx.clearRect(0, 0, 160, 160); // transparent base: it layers over the gradient
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 160, y = Math.random() * 160;
     const dark = Math.random() < 0.55;
-    const a = 0.028 + Math.random() * 0.05;
-    ctx.fillStyle = dark ? `rgba(122,110,88,${a})` : `rgba(255,255,250,${a * 1.2})`;
+    const a = 0.03 + Math.random() * 0.06;
+    ctx.fillStyle = dark ? `rgba(122,110,88,${a})` : `rgba(255,255,250,${a * 1.3})`;
     ctx.fillRect(x, y, Math.random() < 0.2 ? 2 : 1, 1);
   }
-  for (let i = 0; i < 26; i++) {
-    ctx.strokeStyle = `rgba(140,128,104,${0.03 + Math.random() * 0.04})`;
+  for (let i = 0; i < 36; i++) {
+    ctx.strokeStyle = `rgba(140,128,104,${0.035 + Math.random() * 0.045})`;
     ctx.lineWidth = 0.6;
-    const x = Math.random() * 120, y = Math.random() * 120;
+    const x = Math.random() * 160, y = Math.random() * 160;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 5);
+    ctx.lineTo(x + (Math.random() - 0.5) * 16, y + (Math.random() - 0.5) * 5);
     ctx.stroke();
   }
   return c.toDataURL("image/png");
 }
-function applyFiberMode() {
-  // A phone in landscape is wider than 820px, so width alone would switch
-  // the SVG turbulence filter back on precisely when rotation is expensive.
-  // Coarse-pointer devices stay on the baked canvas tile in any orientation.
-  const mobile = M.vw <= 820 || isCoarsePointer;
-  if (mobile) {
-    if (paperFiberLayer.dataset.mode !== "tile") {
-      if (!fiberTile) fiberTile = makeFiberTile();
-      paperFiberLayer.dataset.mode = "tile";
-      paperFiberLayer.style.filter = "none";
-      // multiply, like the SVG version: the grain darkens the paper instead
-      // of covering it with a flat sheet
-      paperFiberLayer.style.mixBlendMode = "multiply";
-      paperFiberLayer.style.backgroundImage = `url(${fiberTile})`;
-      paperFiberLayer.style.backgroundSize = "120px 120px";
-      paperFiberLayer.style.opacity = "0.6";
-    }
-  } else if (paperFiberLayer.dataset.mode !== "svg") {
-    paperFiberLayer.dataset.mode = "svg";
-    paperFiberLayer.style.filter = "";
-    paperFiberLayer.style.mixBlendMode = "";
-    paperFiberLayer.style.backgroundImage = "";
-    paperFiberLayer.style.backgroundSize = "";
-    paperFiberLayer.style.opacity = "";
+function applyFiberTile() {
+  try {
+    document.documentElement.style.setProperty(
+      "--fiber-tile",
+      `url(${makeFiberTile()})`
+    );
+  } catch (e) {
+    // no canvas: the section simply stays a flat gradient
   }
 }
-
 /* ---- a viewport height that does not move under your fingers ----------
    iOS Safari expands/collapses its toolbar mid-swipe. window.innerHeight
    (and 100dvh) follow that animation, so rewriting M.vh from it made every
@@ -546,7 +529,6 @@ function refreshMetrics() {
   ) return;
 
   Object.assign(M, next);
-  applyFiberMode();
   const r = homeLayer.getBoundingClientRect();
   homeRect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
   lastP.reveal = lastP.handover = -1;
@@ -747,6 +729,7 @@ function schedulePrewarm() {
    BOOT
 ========================================================= */
 applyLanguage("zh");
+applyFiberTile();
 window.addEventListener("load", () => { scheduleMetricsRefresh(); schedulePrewarm(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMetricsRefresh);
 if ("ResizeObserver" in window) {
