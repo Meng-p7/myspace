@@ -3,11 +3,20 @@
   var KEY = "myspace.lang";
   var root = document.documentElement;
   var btn = document.getElementById("caseLangBtn");
+  var back = document.querySelector(".case-back-float");
 
   function apply(lang) {
     root.setAttribute("data-lang", lang);
     root.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
     if (btn) btn.textContent = lang === "zh" ? "EN" : "中";
+    // on a phone the capsule collapses to an arrow, so the visible label is
+    // gone and the accessible name has to come from here
+    if (back) {
+      back.setAttribute(
+        "aria-label",
+        lang === "zh" ? "返回 Selected Work" : "Back to Selected Work"
+      );
+    }
     try { localStorage.setItem(KEY, lang); } catch (e) {}
   }
 

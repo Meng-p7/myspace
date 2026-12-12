@@ -390,10 +390,20 @@ html[data-lang="en"] .lang-zh { display: none; }
 }
 
 @media (max-width: 520px) {
+  /* On a phone the prose runs the full width, so a wide capsule sits on the
+     text at every scroll position. Collapse it to a round arrow: the label
+     stays in aria-label (set by case.js) for screen readers. */
   .case-back-float {
     right: 0.9rem;
     bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
-    padding: 0.55rem 0.85rem;
-    font-size: 0.66rem;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+  .case-back-float > .lang-zh,
+  .case-back-float > .lang-en {
+    display: none;
   }
 }

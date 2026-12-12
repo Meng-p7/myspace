@@ -125,8 +125,16 @@
     <div class="paper-surface" aria-hidden="true">
       <div class="paper-cast-shadow" id="paperCastShadow"></div>
       <div class="paper-curl-lip" id="paperCurlLip"></div>
-      <div class="paper-fiber-layer"></div>
-
+    </div>
+    <!-- =========================================================
+         02. SELECTED WORK — an editorial, asymmetric grid
+    ========================================================= -->
+    <section id="work" class="work-section" aria-label="Selected Work">
+      <!-- The paper itself: the fibre grain and the pencil sketch are painted
+           above this section's background but below its text (negative
+           z-index inside the section's own stacking context), so the sheet
+           reads as paper without ever touching a glyph. -->
+      <div class="paper-fiber-layer" aria-hidden="true"></div>
       <svg class="paper-sketch-decor" id="paperSketchDecor" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <circle cx="1360" cy="430" r="240" stroke="#171717" stroke-width="0.6" stroke-dasharray="4 6" />
         <ellipse cx="1310" cy="420" rx="340" ry="120" transform="rotate(-18 1310 420)" stroke="#171717" stroke-width="0.55" />
@@ -134,11 +142,6 @@
         <line x1="940" y1="235" x2="1200" y2="235" stroke="#171717" stroke-width="0.6" />
         <line x1="80" y1="820" x2="420" y2="820" stroke="#171717" stroke-width="0.5" stroke-dasharray="3 5" />
       </svg>
-    </div>
-    <!-- =========================================================
-         02. SELECTED WORK — an editorial, asymmetric grid
-    ========================================================= -->
-    <section id="work" class="work-section" aria-label="Selected Work">
       <div class="work-inner">
         <header class="work-header">
           <div class="work-header-main">
@@ -157,8 +160,14 @@
 
           <div class="handover-center" id="handoverCenter">
             <span class="handover-kicker">Chapter III · Workbench</span>
-            <h3 class="handover-title">离开陈列室，回到<em>凌乱的木桌</em></h3>
-            <p class="handover-sub">所有的零件与代码，最初都只是一页铅笔笔记。</p>
+            <h3 class="handover-title">
+              <span class="lang-zh">离开陈列室，回到<em>凌乱的木桌</em></span>
+              <span class="lang-en">Out of the gallery, back to the <em>messy wooden desk</em></span>
+            </h3>
+            <p class="handover-sub">
+              <span class="lang-zh">所有的零件与代码，最初都只是一页铅笔笔记。</span>
+              <span class="lang-en">Every part and every line of code started as one page of pencil notes.</span>
+            </p>
 
             <div class="handover-artifacts">
               <figure class="handover-polaroid" id="handoverPolaroid">
@@ -166,7 +175,8 @@
                 <figcaption class="handover-polaroid-cap">desk test, 02:14 AM</figcaption>
               </figure>
               <div class="handover-note" id="handoverNote">
-                “齿轮间隙还是大了 0.2mm，明天重新切一版。”
+                <span class="lang-zh">“齿轮间隙还是大了 0.2mm，明天重新切一版。”</span>
+                <span class="lang-en">“The gear backlash is still 0.2 mm too wide. Cutting a new set tomorrow.”</span>
               </div>
             </div>
           </div>

@@ -28,7 +28,7 @@ const I18N = {
     workIntro:
       "我做的项目大致分两类：一类是让机器人真的动起来的工程与研究，另一类是让日常更顺手的数字产品。每一条都写了背景、我做了什么、结果如何，以及没做好的地方。",
     workGroups: [
-      { index: "A", title: "工程与机器人", count: "04 entries" },
+      { index: "A", title: "工程与机器人", count: "03 entries" },
       { index: "B", title: "数字产品与创意实验", count: "01 entry" },
     ],
     projects: [
@@ -65,36 +65,21 @@ const I18N = {
       },
       {
         num: "03",
-        title: "PiperSim",
+        title: "MuJoCo Multiarm",
         group: "A",
-        span: "narrow",
+        span: "wide",
         year: "2026 · Open source",
-        caseStudy: "work/piper-sim.html",
-        description: "基于 ROS 2 的 AgileX Piper 六轴机械臂工作区：MoveIt 运动规划、MuJoCo 仿真、SocketCAN 真机控制与手眼标定。",
-        image: "assets/arm-simulation.webp",
+        caseStudy: "work/mujoco-multiarm.html",
+        tone: "light",
+        description: "开源项目：纯 Python 的 MuJoCo 多臂操作平台。YAM、Piper 与 Franka 的抓取放置、插销和双臂交接，脚本专家 20/20 成功；同一套环境可采集数据并训练 ACT，闭环评测 0/20。",
+        image: "assets/mujoco-multiarm.webp",
         ar: "1200 / 896",
-        imageSm: "assets/arm-simulation-sm.webp",
-        tags: ["ROS 2", "MuJoCo", "MoveIt"],
-        github: "https://github.com/Meng-p7/PiperSim"
+        imageSm: "assets/mujoco-multiarm-sm.webp",
+        tags: ["MuJoCo", "Multi-arm", "LeRobot", "ACT"],
+        github: "https://github.com/Meng-p7/mujoco-multiarm"
       },
       {
         num: "04",
-        title: "yam-peg-insert",
-        group: "A",
-        span: "narrow",
-        year: "2026 · Open source",
-        caseStudy: "work/yam-peg-insert.html",
-        description: "基于 MuJoCo Menagerie i2rt_yam 与 MjSpec 的精密插销基准：6-DoF IK 基准达成 98% 成功率，ACT+TE 消融实验达到 66% 成功率。",
-        image: "assets/yam-peg-insert.webp",
-        ar: "1200 / 896",
-        imageSm: "assets/yam-peg-insert-sm.webp",
-        tags: ["MuJoCo", "MjSpec", "ACT"],
-        projectUrl: "https://huggingface.co/datasets/dream0906/yam",
-        projectLabel: "Dataset ↗",
-        github: "https://github.com/Meng-p7/yam-peg-insert"
-      }, 
-      {
-        num: "05",
         title: "LifeOS",
         group: "B",
         span: "wide",
@@ -241,7 +226,7 @@ const I18N = {
     workIntro:
       "My work splits roughly in two: the engineering and research that makes robots actually move, and the digital products that make an ordinary day run smoother. Each entry covers the background, what I did, how it turned out, and what I would do differently.",
     workGroups: [
-      { index: "A", title: "Engineering & Robotics", count: "04 entries" },
+      { index: "A", title: "Engineering & Robotics", count: "03 entries" },
       { index: "B", title: "Digital Products & Creative Experiments", count: "01 entry" },
     ],
     projects: [
@@ -278,36 +263,21 @@ const I18N = {
       },
       {
         num: "03",
-        title: "PiperSim",
+        title: "MuJoCo Multiarm",
         group: "A",
-        span: "narrow",
+        span: "wide",
         year: "2026 · Open source",
-        caseStudy: "work/piper-sim.html",
-        description: "A ROS 2 workspace for the AgileX Piper six-axis arm: MoveIt planning, MuJoCo simulation, SocketCAN hardware control and eye-to-hand calibration.",
-        image: "assets/arm-simulation.webp",
+        caseStudy: "work/mujoco-multiarm.html",
+        tone: "light",
+        description: "Open source: a pure-Python MuJoCo platform for more than one arm. Pick-and-place, peg-in-hole and bimanual handoff on YAM, Piper and Franka, with a scripted expert at 20/20 — and the same environment collecting data to train ACT, which scored 0/20 in closed loop.",
+        image: "assets/mujoco-multiarm.webp",
         ar: "1200 / 896",
-        imageSm: "assets/arm-simulation-sm.webp",
-        tags: ["ROS 2", "MuJoCo", "MoveIt"],
-        github: "https://github.com/Meng-p7/PiperSim"
+        imageSm: "assets/mujoco-multiarm-sm.webp",
+        tags: ["MuJoCo", "Multi-arm", "LeRobot", "ACT"],
+        github: "https://github.com/Meng-p7/mujoco-multiarm"
       },
       {
         num: "04",
-        title: "yam-peg-insert",
-        group: "A",
-        span: "narrow",
-        year: "2026 · Open source",
-        caseStudy: "work/yam-peg-insert.html",
-        description: "Precision peg-in-hole benchmark built on MuJoCo Menagerie i2rt_yam and MjSpec: 6-DoF IK oracle achieves 98% success, with ACT+TE ablation reaching 66%.",
-        image: "assets/yam-peg-insert.webp",
-        ar: "1200 / 896",
-        imageSm: "assets/yam-peg-insert-sm.webp",
-        tags: ["MuJoCo", "MjSpec", "ACT"],
-        projectUrl: "https://huggingface.co/datasets/dream0906/yam",
-        projectLabel: "Dataset ↗",
-        github: "https://github.com/Meng-p7/yam-peg-insert"
-      }, 
-      {
-        num: "05",
         title: "LifeOS",
         group: "B",
         span: "wide",

@@ -278,6 +278,9 @@ function applyLanguage(lang) {
   currentLang = lang;
   const data = I18N[lang];
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  // the same contract the case pages use: markup carries both versions,
+  // the root attribute picks one (see the .lang-zh / .lang-en rules)
+  document.documentElement.setAttribute("data-lang", lang);
   langToggleBtn.textContent = lang === "zh" ? "EN" : "中";
   renderHomeIntro(data);
   homeTaglineEl.textContent = data.homeTagline;
@@ -305,11 +308,14 @@ const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 let spotTouch = null;
 let spotRaf = 0;
 let lastSpotWrite = 0;
+/* The layer is sticky and full-viewport, so its box only changes when the
+   viewport does. Reading it once per layout change keeps a layout read out
+   of the pointer handler. */
+let homeRect = { left: 0, top: 0, width: 1, height: 1 };
 
 homeLayer.addEventListener("pointermove", (e) => {
-  const rect = homeLayer.getBoundingClientRect();
-  const x = ((e.clientX - rect.left) / rect.width) * 100;
-  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  const x = ((e.clientX - homeRect.left) / homeRect.width) * 100;
+  const y = ((e.clientY - homeRect.top) / homeRect.height) * 100;
   if (isCoarsePointer) {
     spotTouch = { x, y, until: performance.now() + 1600 };
   } else {
@@ -415,10 +421,10 @@ const M = {
   vw: 0, vh: 0, runway: 0,
   workTop: 0, workTitleTop: 0,
   handoverTop: 0, handoverSc: 1,
-  journalTop: 0, journalSc: 1,
-  endingTop: 0
+  journalTop: 0,
+  endingTop: 0, endingH: 1
 };
-const lastP = { reveal: -1, handover: -1, journal: -1 };
+const lastP = { reveal: -1, handover: -1 };
 let lastSy = -1;
 let lastTheme = "";
 let lastActive = "";
@@ -467,7 +473,9 @@ function applyFiberMode() {
       if (!fiberTile) fiberTile = makeFiberTile();
       paperFiberLayer.dataset.mode = "tile";
       paperFiberLayer.style.filter = "none";
-      paperFiberLayer.style.mixBlendMode = "normal";
+      // multiply, like the SVG version: the grain darkens the paper instead
+      // of covering it with a flat sheet
+      paperFiberLayer.style.mixBlendMode = "multiply";
       paperFiberLayer.style.backgroundImage = `url(${fiberTile})`;
       paperFiberLayer.style.backgroundSize = "120px 120px";
       paperFiberLayer.style.opacity = "0.6";
@@ -520,11 +528,10 @@ function refreshMetrics() {
     handoverTop: pageTop(workHandover),
     handoverSc: 0,
     journalTop: pageTop(journalStage),
-    journalSc: 0,
     endingTop: pageTop(endingSection),
+    endingH: endingSection.offsetHeight || 1,
   };
   next.handoverSc = Math.max(1, workHandover.offsetHeight - next.vh);
-  next.journalSc = Math.max(1, journalStage.offsetHeight - next.vh);
 
   // ResizeObserver and iOS toolbar animations fire for height changes that
   // do not move a single section. Bail out before touching lastP/lastSy:
@@ -534,13 +541,15 @@ function refreshMetrics() {
     next.runway === M.runway &&
     next.workTop === M.workTop && next.workTitleTop === M.workTitleTop &&
     next.handoverTop === M.handoverTop && next.handoverSc === M.handoverSc &&
-    next.journalTop === M.journalTop && next.journalSc === M.journalSc &&
-    next.endingTop === M.endingTop
+    next.journalTop === M.journalTop &&
+    next.endingTop === M.endingTop && next.endingH === M.endingH
   ) return;
 
   Object.assign(M, next);
   applyFiberMode();
-  lastP.reveal = lastP.handover = lastP.journal = -1;
+  const r = homeLayer.getBoundingClientRect();
+  homeRect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
+  lastP.reveal = lastP.handover = -1;
   lastSy = -1;
 
   updateScrollAnimations(window.scrollY);
@@ -661,14 +670,45 @@ window.addEventListener("orientationchange", () => {
 
 /* =========================================================
    ENDING SUBTLE MOUSE PARALLAX
+   The plate follows the pointer through a short rAF lerp instead of a CSS
+   transition: a transition restarted on every pointermove trails the cursor
+   and never settles, and the old handler also left the plate parked at the
+   last offset when the pointer left the section.
 ========================================================= */
 const endingBg = document.getElementById("endingBg");
+const endTarget = { x: 0, y: 0 };
+const endCurrent = { x: 0, y: 0 };
+let endRaf = 0;
+
+function endTick() {
+  endRaf = 0;
+  const k = 0.16;
+  endCurrent.x += (endTarget.x - endCurrent.x) * k;
+  endCurrent.y += (endTarget.y - endCurrent.y) * k;
+  const settled =
+    Math.abs(endTarget.x - endCurrent.x) < 0.05 &&
+    Math.abs(endTarget.y - endCurrent.y) < 0.05;
+  if (settled) { endCurrent.x = endTarget.x; endCurrent.y = endTarget.y; }
+  endingBg.style.transform =
+    `translate3d(${endCurrent.x.toFixed(1)}px, ${endCurrent.y.toFixed(1)}px, 0)`;
+  if (!settled) endRaf = requestAnimationFrame(endTick);
+}
+
 endingSection.addEventListener("pointermove", (e) => {
   if (prefersReducedMotion) return;
-  const rect = endingSection.getBoundingClientRect();
-  const nx = (e.clientX - rect.left) / rect.width - 0.5;
-  const ny = (e.clientY - rect.top) / rect.height - 0.5;
-  endingBg.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
+  // geometry comes from the cached metrics, so no rect read per event
+  const top = M.endingTop - window.scrollY;
+  const nx = e.clientX / M.vw - 0.5;
+  const ny = (e.clientY - top) / M.endingH - 0.5;
+  endTarget.x = -nx * 14;
+  endTarget.y = -ny * 10;
+  if (!endRaf) endRaf = requestAnimationFrame(endTick);
+});
+
+endingSection.addEventListener("pointerleave", () => {
+  endTarget.x = 0;
+  endTarget.y = 0;
+  if (!endRaf) endRaf = requestAnimationFrame(endTick);
 });
 
 /* =========================================================
