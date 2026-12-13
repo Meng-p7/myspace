@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261213" />
+  <link rel="stylesheet" href="css/styles.css?v=20261214" />
 </head>
 <body>
   <!-- Navigation -->
@@ -39,6 +39,16 @@
       </a>
     </div>
   </header>
+
+  <!-- A thin chapter index for the second half of the page. Hidden on small
+       screens, where the top nav already carries the same destinations. -->
+  <nav class="chapter-rail" id="chapterRail" aria-label="Chapter navigation">
+    <span class="rail-line" aria-hidden="true"><i id="railFill"></i></span>
+    <a href="#work" data-rail="work" data-rail-index="0"><b>01</b><span class="lang-zh">作品</span><span class="lang-en">Work</span></a>
+    <a href="#work" data-rail="desk" data-rail-index="1"><b>02</b><span class="lang-zh">工作台</span><span class="lang-en">Desk</span></a>
+    <a href="#journal" data-rail="journal" data-rail-index="2"><b>03</b><span class="lang-zh">手账</span><span class="lang-en">Journal</span></a>
+    <a href="#contact" data-rail="contact" data-rail-index="3"><b>04</b><span class="lang-zh">联系</span><span class="lang-en">Contact</span></a>
+  </nav>
 
   <div id="home"></div>
 
@@ -132,7 +142,9 @@
       <div class="work-inner">
         <header class="work-header">
           <div class="work-header-main">
+            <p class="section-kicker">CHAPTER I · <span class="lang-zh">作品选辑</span><span class="lang-en">INDEX</span></p>
             <h2 class="editorial-heading" id="workTitle">Selected Work</h2>
+            <span class="work-header-rule" aria-hidden="true"></span>
           </div>
           <p class="work-intro" id="workIntro"></p>
         </header>
@@ -142,11 +154,22 @@
       <!-- The handover: leave the gallery, return to the messy wooden desk. -->
       <div class="work-handover" id="workHandover">
         <div class="work-handover-sticky">
+          <div class="handover-blueprint" id="handoverBlueprint" aria-hidden="true">
+            <div class="blueprint-grid"></div>
+            <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" fill="none">
+              <circle cx="500" cy="350" r="180" />
+              <circle cx="500" cy="350" r="116" stroke-dasharray="5 9" />
+              <path d="M500 120v460M270 350h460" stroke-dasharray="3 8" />
+              <path d="M180 560h640M180 548v24M820 548v24" />
+              <path d="M120 140h220M120 128v24M340 128v24" />
+            </svg>
+            <span class="blueprint-tag">FIG. 04 / BENCH TEST · § 0.2 mm</span>
+          </div>
           <div class="handover-wm handover-wm-top" id="handoverWmTop" aria-hidden="true">WORKBENCH · FIELD NOTES</div>
           <div class="handover-wm handover-wm-bottom" id="handoverWmBottom" aria-hidden="true">SKETCHES · PROTOTYPES</div>
 
           <div class="handover-center" id="handoverCenter">
-            <span class="handover-kicker">Chapter III · Workbench</span>
+            <span class="handover-kicker">CHAPTER II · <span class="lang-zh">工作台</span><span class="lang-en">WORKBENCH</span></span>
             <h3 class="handover-title">
               <span class="lang-zh">离开陈列室，回到<em>凌乱的木桌</em></span>
               <span class="lang-en">Out of the gallery, back to the <em>messy wooden desk</em></span>
@@ -158,7 +181,10 @@
 
             <div class="handover-artifacts">
               <figure class="handover-polaroid" id="handoverPolaroid">
-                <div class="handover-polaroid-img">PROTOTYPE #04</div>
+                <div class="handover-polaroid-img">
+                  <img src="assets/bimanual-folding.webp" alt="" loading="lazy" decoding="async" />
+                  <span>PROTOTYPE #04</span>
+                </div>
                 <figcaption class="handover-polaroid-cap">desk test, 02:14 AM</figcaption>
               </figure>
               <div class="handover-note" id="handoverNote">
@@ -176,11 +202,18 @@
     ========================================================= -->
     <section class="journal-unified-stage" id="journalStage" aria-label="Journal">
       <div id="journal" style="position:absolute;top:110vh;top:110svh;left:0;width:1px;height:1px;" aria-hidden="true"></div>
+      <div class="journal-ambient" id="journalAmbient" aria-hidden="true"></div>
 
       <div class="journal-sticky">
         <div class="journal-header" id="journalHeader">
           <div class="journal-title-block">
+            <p class="section-kicker">CHAPTER III · <span class="lang-zh">这一年的片段</span><span class="lang-en">FIELD NOTES</span></p>
             <h2 class="editorial-heading">Journal</h2>
+          </div>
+          <div class="journal-header-side">
+            <span class="journal-meta-text"><span class="lang-zh">10 页 · 4 个场景</span><span class="lang-en">10 pages · 4 scenes</span></span>
+            <span class="journal-progress" aria-hidden="true"><i id="journalProgressFill"></i></span>
+            <span class="journal-scene-dots" aria-hidden="true"><i class="is-active"></i><i></i><i></i><i></i></span>
           </div>
         </div>
 
@@ -195,7 +228,11 @@
   </main>
 
   <!-- TRANSITION 3: JOURNAL -> ENDING -->
-  <div class="dusk-transition" aria-hidden="true"></div>
+  <div class="dusk-transition" aria-hidden="true">
+    <div class="dusk-stars"></div>
+    <div class="dusk-horizon"></div>
+    <span class="dusk-caption">NIGHTFALL &nbsp; / &nbsp; 入夜</span>
+  </div>
 
   <!-- =========================================================
        05. ENDING — Night Studio
@@ -214,35 +251,41 @@
         decoding="async"
       />
     </picture>
+    <div class="ending-stars" id="endingStars" aria-hidden="true"></div>
     <div class="ending-lamp-glow" aria-hidden="true"></div>
     <div class="ending-vignette" aria-hidden="true"></div>
 
     <div class="ending-inner">
       <div class="ending-copy">
-        <p class="ending-line-1">Thanks for visiting.</p>
-        <p class="ending-line-2">The journey continues.</p>
-        <a href="#home" class="back-to-top" id="backToTopBtn">↑ Back to top</a>
+        <p class="section-kicker on-night">CHAPTER IV · <span class="lang-zh">保持联系</span><span class="lang-en">SAY HELLO</span></p>
+        <p class="ending-line-1 reveal-item">Thanks for visiting.</p>
+        <p class="ending-line-2 reveal-item">The journey continues.</p>
+        <a href="#home" class="back-to-top reveal-item" id="backToTopBtn">↑ Back to top</a>
       </div>
 
-      <ul class="contact-list">
-        <li class="contact-item">
+      <ul class="contact-list reveal-group">
+        <li class="contact-item reveal-item">
           <span class="contact-label">Email</span>
           <a href="mailto:dreamxiang4413@gmail.com" class="contact-value">dreamxiang4413@gmail.com</a>
           <button type="button" class="copy-email-btn" id="copyEmailBtn">复制</button>
         </li>
-        <li class="contact-item">
+        <li class="contact-item reveal-item">
           <span class="contact-label">GitHub</span>
           <a href="https://github.com/Meng-p7" target="_blank" rel="noopener noreferrer" class="contact-value">github.com/Meng-p7</a>
         </li>
-        <li class="contact-item">
+        <li class="contact-item reveal-item">
           <span class="contact-label">X</span>
           <a href="https://x.com/Dreammko" target="_blank" rel="noopener noreferrer" class="contact-value">x.com/Dreammko</a>
         </li>
       </ul>
+      <p class="ending-footnote reveal-item">
+        <span class="lang-zh">纸、代码，还有没用完的好奇心。</span>
+        <span class="lang-en">Paper, code, and curiosity left over.</span>
+      </p>
     </div>
   </footer>
 
-  <script src="js/data.js?v=20261213" defer></script>
-  <script src="js/main.js?v=20261213" defer></script>
+  <script src="js/data.js?v=20261214" defer></script>
+  <script src="js/main.js?v=20261214" defer></script>
 </body>
 </html>

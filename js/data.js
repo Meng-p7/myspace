@@ -71,11 +71,13 @@ const I18N = {
         year: "2026 · Open source",
         caseStudy: "work/mujoco-multiarm.html",
         tone: "light",
-        description: "开源项目：纯 Python 的 MuJoCo 多臂操作平台。YAM、Piper 与 Franka 的抓取放置、插销和双臂交接，脚本专家 20/20 成功；同一套环境可采集数据并训练 ACT，闭环评测 0/20。",
+        description: "开源项目：纯 Python 的 MuJoCo 多臂操作平台，YAM、Piper 与 Franka 的抓放、插销和双臂交接。现在能在浏览器里直接试玩（MuJoCo WASM）；ACT 从 v6 的 0/20 走到 v7 独立测试 11/20（55%）。",
         image: "assets/mujoco-multiarm.webp",
         ar: "1200 / 896",
         imageSm: "assets/mujoco-multiarm-sm.webp",
-        tags: ["MuJoCo", "Multi-arm", "LeRobot", "ACT"],
+        tags: ["MuJoCo", "Multi-arm", "WASM", "ACT"],
+        projectUrl: "https://meng-p7.github.io/mujoco-multiarm/",
+        projectLabel: "试玩 ↗",
         github: "https://github.com/Meng-p7/mujoco-multiarm"
       },
       {
@@ -269,11 +271,13 @@ const I18N = {
         year: "2026 · Open source",
         caseStudy: "work/mujoco-multiarm.html",
         tone: "light",
-        description: "Open source: a pure-Python MuJoCo platform for more than one arm. Pick-and-place, peg-in-hole and bimanual handoff on YAM, Piper and Franka, with a scripted expert at 20/20 — and the same environment collecting data to train ACT, which scored 0/20 in closed loop.",
+        description: "Open source: a pure-Python MuJoCo platform for more than one arm — pick-and-place, peg-in-hole and bimanual handoff on YAM, Piper and Franka. Now playable in the browser with MuJoCo WASM; ACT went from 0/20 on v6 to 11/20 (55%) on v7 held-out starts.",
         image: "assets/mujoco-multiarm.webp",
         ar: "1200 / 896",
         imageSm: "assets/mujoco-multiarm-sm.webp",
-        tags: ["MuJoCo", "Multi-arm", "LeRobot", "ACT"],
+        tags: ["MuJoCo", "Multi-arm", "WASM", "ACT"],
+        projectUrl: "https://meng-p7.github.io/mujoco-multiarm/",
+        projectLabel: "Live demo ↗",
         github: "https://github.com/Meng-p7/mujoco-multiarm"
       },
       {

@@ -41,6 +41,36 @@ function cls(el, name, on) {
   if (el.classList.contains(name) !== on) el.classList.toggle(name, on);
 }
 
+/* Scroll-entry reveals use the native view timeline where it exists. Older
+   browsers get one IntersectionObserver that adds .is-in once; reduced motion
+   keeps everything in its final, visible state. */
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const nativeViewTimeline =
+  "CSS" in window &&
+  CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+let revealObserver = null;
+if (!nativeViewTimeline && !motionQuery.matches) {
+  document.documentElement.classList.add("no-view-timeline");
+}
+function setupReveals(root = document) {
+  if (motionQuery.matches || nativeViewTimeline || !("IntersectionObserver" in window)) return;
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-in");
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+  }
+  root.querySelectorAll(".reveal-item").forEach((el) => {
+    if (!el.classList.contains("is-in")) revealObserver.observe(el);
+  });
+}
+
 /* =========================================================
    RENDER & COPY EMAIL
 ========================================================= */
@@ -51,6 +81,9 @@ const workTitleEl = document.getElementById("workTitle");
 const workIntroEl = document.getElementById("workIntro");
 const copyEmailBtn = document.getElementById("copyEmailBtn");
 const backToTopBtn = document.getElementById("backToTopBtn");
+const rail = document.getElementById("chapterRail");
+const railFill = document.getElementById("railFill");
+const railStops = Array.from(document.querySelectorAll("[data-rail-index]"));
 
 copyEmailBtn.addEventListener("click", () => {
   const email = "dreamxiang4413@gmail.com";
@@ -96,7 +129,7 @@ function renderWork(data) {
       if (!items.length) return "";
       return `
       <section class="work-group">
-        <div class="work-group-head">
+        <div class="work-group-head reveal-item">
           <span class="work-group-index">${group.index}</span>
           <h3 class="work-group-title">${group.title}</h3>
           <span class="work-group-count">${group.count}</span>
@@ -104,8 +137,8 @@ function renderWork(data) {
         <div class="work-list">
           ${items
             .map(
-              (p) => `
-            <article class="work-entry">
+              (p, i) => `
+            <article class="work-entry reveal-item" style="--entry-index:${i}">
               <span class="work-entry-num">· ${p.num}</span>
               <div class="work-entry-main">
                 <h4 class="work-entry-title"><a href="${p.caseStudy || "#work"}">${p.title}</a></h4>
@@ -121,6 +154,16 @@ function renderWork(data) {
                     ? `<a class="work-entry-cta" href="${p.caseStudy}">Case study <span>→</span></a>`
                     : ""
                 }
+                ${
+                  p.projectUrl
+                    ? `<a class="work-entry-demo" href="${p.projectUrl}" target="_blank" rel="noopener noreferrer">${p.projectLabel || "Link ↗"}</a>`
+                    : ""
+                }
+                ${
+                  p.image
+                    ? `<span class="work-entry-thumb" aria-hidden="true"><img src="${p.imageSm || p.image}" alt="" loading="lazy" decoding="async" /></span>`
+                    : ""
+                }
               </div>
             </article>`,
             )
@@ -129,6 +172,7 @@ function renderWork(data) {
       </section>`;
     })
     .join("");
+  setupReveals(host);
 }
 
 /* =========================================================
@@ -371,6 +415,7 @@ navToggle.addEventListener("click", () => {
 function sectionScrollTarget(key) {
   // land on the heading, clear of the fixed navigation bar
   if (key === "work") return Math.max(0, M.workTitleTop - 104);
+  if (key === "desk") return Math.max(0, M.handoverTop + M.handoverSc * 0.22);
   if (key === "journal") return M.journalTop;
   if (key === "contact") return Math.max(0, M.endingTop - 8);
   return 0;
@@ -386,6 +431,13 @@ navItems.forEach(link => {
   });
 });
 
+railStops.forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: sectionScrollTarget(link.getAttribute("data-rail")), behavior: "smooth" });
+  });
+});
+
 document.getElementById("scrollToWorkBtn").addEventListener("click", () => {
   window.scrollTo({ top: sectionScrollTarget("work"), behavior: "smooth" });
 });
@@ -398,7 +450,7 @@ backToTopBtn.addEventListener("click", (e) => {
 /* =========================================================
    SCROLL-DRIVEN ANIMATIONS & 3D TRANSITIONS
 ========================================================= */
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersReducedMotion = motionQuery.matches;
 const homeRunway = document.getElementById("homeRunway");
 const paperCurlLip = document.getElementById("paperCurlLip");
 const paperCastShadow = document.getElementById("paperCastShadow");
@@ -409,10 +461,15 @@ const workHandover = document.getElementById("workHandover");
 const handoverWmTop = document.getElementById("handoverWmTop");
 const handoverWmBottom = document.getElementById("handoverWmBottom");
 const handoverCenter = document.getElementById("handoverCenter");
+const handoverBlueprint = document.getElementById("handoverBlueprint");
 const handoverPolaroid = document.getElementById("handoverPolaroid");
 const handoverNote = document.getElementById("handoverNote");
 
 const journalStage = document.getElementById("journalStage");
+const journalHeader = document.getElementById("journalHeader");
+const journalAmbient = document.getElementById("journalAmbient");
+const journalProgressFill = document.getElementById("journalProgressFill");
+const journalDots = Array.from(document.querySelectorAll(".journal-scene-dots i"));
 const endingSection = document.getElementById("ending");
 
 /* ---- cached geometry: measured on layout changes only ---- */
@@ -420,10 +477,11 @@ const M = {
   vw: 0, vh: 0, runway: 0,
   workTop: 0, workTitleTop: 0,
   handoverTop: 0, handoverSc: 1,
-  journalTop: 0,
+  journalTop: 0, journalSc: 1,
   endingTop: 0, endingH: 1
 };
-const lastP = { reveal: -1, handover: -1 };
+const lastP = { reveal: -1, handover: -1, journal: -1 };
+let lastScene = -1;
 let lastSy = -1;
 let lastTheme = "";
 let lastActive = "";
@@ -511,10 +569,12 @@ function refreshMetrics() {
     handoverTop: pageTop(workHandover),
     handoverSc: 0,
     journalTop: pageTop(journalStage),
+    journalSc: 0,
     endingTop: pageTop(endingSection),
     endingH: endingSection.offsetHeight || 1,
   };
   next.handoverSc = Math.max(1, workHandover.offsetHeight - next.vh);
+  next.journalSc = Math.max(1, journalStage.offsetHeight - next.vh);
 
   // ResizeObserver and iOS toolbar animations fire for height changes that
   // do not move a single section. Bail out before touching lastP/lastSy:
@@ -524,14 +584,14 @@ function refreshMetrics() {
     next.runway === M.runway &&
     next.workTop === M.workTop && next.workTitleTop === M.workTitleTop &&
     next.handoverTop === M.handoverTop && next.handoverSc === M.handoverSc &&
-    next.journalTop === M.journalTop &&
+    next.journalTop === M.journalTop && next.journalSc === M.journalSc &&
     next.endingTop === M.endingTop && next.endingH === M.endingH
   ) return;
 
   Object.assign(M, next);
   const r = homeLayer.getBoundingClientRect();
   homeRect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
-  lastP.reveal = lastP.handover = -1;
+  lastP.reveal = lastP.handover = lastP.journal = -1;
   lastSy = -1;
 
   updateScrollAnimations(window.scrollY);
@@ -582,6 +642,8 @@ function updateScrollAnimations(sy) {
       const shift = (hp - 0.5) * 200;
       w(handoverWmTop, "transform", `translate3d(${(-shift).toFixed(1)}px, 0, 0)`);
       w(handoverWmBottom, "transform", `translate3d(${shift.toFixed(1)}px, 0, 0)`);
+      w(handoverBlueprint, "transform", `translate3d(0, ${((hp - 0.5) * -64).toFixed(1)}px, 0)`);
+      w(handoverBlueprint, "opacity", (0.35 + 0.45 * Math.sin(Math.PI * hp)).toFixed(3));
 
       const vis = easeOutCubic(clamp(hp / 0.35, 0, 1));
       w(handoverCenter, "opacity", vis.toFixed(3));
@@ -591,6 +653,35 @@ function updateScrollAnimations(sy) {
       w(handoverPolaroid, "transform", `translate3d(0, ${((1 - floatP) * 42).toFixed(1)}px, 0) rotate(${(-6 + floatP * 3).toFixed(2)}deg)`);
       w(handoverNote, "transform", `translate3d(0, ${((1 - floatP) * 60).toFixed(1)}px, 0) rotate(${(5 - floatP * 3).toFixed(2)}deg)`);
     }
+  }
+
+  // --- 3b. THE JOURNAL: a quiet progress readout for the pinned stage ---
+  if (!prefersReducedMotion) {
+    const jp = clamp((sy - M.journalTop) / M.journalSc, 0, 1);
+    if (Math.abs(jp - lastP.journal) > 0.0004) {
+      lastP.journal = jp;
+      w(journalProgressFill, "transform", `scaleX(${jp.toFixed(3)})`);
+      w(journalAmbient, "transform", `translate3d(0, ${(-jp * 42).toFixed(1)}px, 0)`);
+      w(journalHeader, "opacity", (1 - clamp((jp - 0.8) / 0.16, 0, 1)).toFixed(3));
+      const scene = Math.min(3, Math.floor(jp * 4));
+      if (scene !== lastScene) {
+        lastScene = scene;
+        journalDots.forEach((dot, i) => cls(dot, "is-active", i === scene));
+      }
+    }
+  }
+
+  // --- 3c. THE CHAPTER RAIL: where we are between Work and Contact ---
+  if (rail) {
+    cls(rail, "is-visible", sy >= M.workTop - vh * 0.45 && sy <= M.endingTop + M.endingH - vh * 0.2);
+    const span = Math.max(1, M.endingTop + M.endingH - M.workTop);
+    w(railFill, "transform", `scaleY(${clamp((sy - M.workTop) / span, 0, 1).toFixed(3)})`);
+  }
+
+  // --- 3d. THE NIGHT SKY: scroll-bound star drift, no timer running ---
+  if (!prefersReducedMotion) {
+    const ep = clamp((sy - M.endingTop) / M.endingH, 0, 1);
+    w(endingStars, "transform", `translate3d(0, ${(-ep * 26).toFixed(1)}px, 0)`);
   }
 
   // --- 4. ADAPTIVE NAV THEME & ACTIVE LINK (cached tops, no rect reads) ---
@@ -614,6 +705,12 @@ function updateScrollAnimations(sy) {
       cls(item, "active", item.getAttribute("data-target") === activeKey);
     });
   }
+
+  const hpNow = clamp((sy - M.handoverTop) / M.handoverSc, 0, 1);
+  const railIndex = activeKey === "contact" ? 3 : activeKey === "journal" ? 2 : hpNow > 0.05 ? 1 : 0;
+  railStops.forEach((stop) => {
+    cls(stop, "is-active", Number(stop.getAttribute("data-rail-index")) === railIndex);
+  });
 }
 
 let rafPending = false;
@@ -658,6 +755,28 @@ window.addEventListener("orientationchange", () => {
    last offset when the pointer left the section.
 ========================================================= */
 const endingBg = document.getElementById("endingBg");
+const endingStars = document.getElementById("endingStars");
+/* A fixed star map, generated once. It drifts with scroll rather than
+   twinkling on a timer, so there is no always-running animation to pause. */
+function buildEndingStars() {
+  if (!endingStars) return;
+  let seed = 26;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  let html = "";
+  for (let i = 0; i < 84; i++) {
+    const x = (rand() * 100).toFixed(2);
+    const y = (rand() * 100).toFixed(2);
+    const s = (0.6 + rand() * 1.8).toFixed(2);
+    const o = (0.25 + rand() * 0.5).toFixed(2);
+    html += `<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;opacity:${o}"></i>`;
+  }
+  endingStars.innerHTML = html;
+}
+buildEndingStars();
+
 const endTarget = { x: 0, y: 0 };
 const endCurrent = { x: 0, y: 0 };
 let endRaf = 0;
@@ -730,6 +849,7 @@ function schedulePrewarm() {
 ========================================================= */
 applyLanguage("zh");
 applyFiberTile();
+setupReveals(document);
 window.addEventListener("load", () => { scheduleMetricsRefresh(); schedulePrewarm(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMetricsRefresh);
 if ("ResizeObserver" in window) {
